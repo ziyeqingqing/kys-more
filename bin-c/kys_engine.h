@@ -22,6 +22,7 @@ void PlaySoundA(int SoundNum, int times);
 bool EventFilter(void* p, SDL_Event* e);
 bool EventWatch(void* p, SDL_Event* e);
 void SendKeyEvent(int keyvalue);
+void StartStdioInput();
 
 // 基本绘图
 void PutPixel(SDL_Surface* surface, int x, int y, uint32 pixel);

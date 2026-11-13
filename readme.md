@@ -8,17 +8,37 @@ All heros in Kam Yung stories - 108 brothers and sisters
 
 <img src='13.png'/>
 
-## Pascal version
+## 推荐版本
+
+本项目后续开发与使用均推荐 C++ 版。Pascal 版仅保留作为历史实现和参考，不再推荐新用户使用。
+
+## C++ version
+
+几乎所有代码都是 Github Copilot 从 Pascal 版本翻译的，只有少量手工修正。目前没发现什么明显的 bug，如果有的话也可以直接用 AI 参考 Pascal 版本修正。Android 版可以直接用 NDK 来处理。
+
+编译建议参考 kys-pascal 的说明，基本上是一样的。
+
+### AI 标准输入控制
+
+启动 C++ 版时增加 `--stdio` 参数，可通过标准输入逐行控制游戏，便于 AI 或自动化程序驱动已有的图形界面。例如：
+
+```text
+kys-pig3-c.exe 0 --stdio
+up
+stop
+enter
+state
+```
+
+支持的命令为 `up`、`down`、`left`、`right`（也可使用 `w`、`s`、`a`、`d`）、`stop`、`enter`、`space`、`escape`、`tab` 和 `state`。方向命令会持续移动，使用 `stop` 停止；其余按键命令相当于按下一次对应按键。`state` 会从标准输出以 JSON 输出当前区域、场景、事件、战斗编号和大地图坐标。
+
+`--headless` 会隐蔽窗口、跳过开场影片和朗诵，并禁用音频与动画；它会自动启用 stdio，适合自动化试玩。默认不传资源目录参数时使用 `game/`，例如 `kys-pig3-c.exe --headless`。
+
+## Pascal version（不再推荐）
 
 可以使用Lazarus或CodeTyphon编译。需从Pascal-Game-Development的页面找到SDL3的Pascal绑定，放在项目目录下的lib文件夹里。
 
 Android版本需要先用CodeTyphon编译出so文件，再在SDL的java层调用。
-
-## C++ version
-
-几乎所有代码都是Github Copilot从Pascal版本翻译的，只有少量手工修正。目前没发现什么明显的bug，如果有的话也可以直接用AI参考Pascal版本修正。Android版可以直接用NDK来处理。
-
-编译建议参考kys-pascal的说明，基本上是一样的。
 
 ## 资源文件
 

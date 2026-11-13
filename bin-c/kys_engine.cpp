@@ -22,6 +22,7 @@
 
 #include <algorithm>
 #define _USE_MATH_DEFINES
+#include <cctype>
 #include <cmath>
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -29,7 +30,10 @@
 #include <cstring>
 #include <format>
 #include <fstream>
+#include <iostream>
 #include <map>
+#include <sstream>
+#include <thread>
 
 const char* kDefaultTileExt = ".png";
 const char* const kSupportedTileExts[] = { ".png", ".webp" };
@@ -276,6 +280,141 @@ void SendKeyEvent(int keyvalue)
     e.type = SDL_EVENT_KEY_UP;
     e.key.key = keyvalue;
     SDL_PushEvent(&e);
+}
+
+void StartStdioInput()
+{
+    std::thread([]
+        {
+            std::string command;
+            while (std::getline(std::cin, command))
+            {
+                std::transform(command.begin(), command.end(), command.begin(), [](unsigned char c)
+                    {
+                        return static_cast<char>(std::tolower(c));
+                    });
+
+                if (command == "state")
+                {
+                    std::string state = std::format(
+                        "KYS_STATE {{\"where\":{},\"scene\":{},\"event\":{},\"battle\":{},\"x\":{},\"y\":{}}}\n",
+                        Where, CurScene, CurEvent, CurrentBattle, Mx, My);
+                    std::fwrite(state.data(), 1, state.size(), stdout);
+                    std::fflush(stdout);
+                    continue;
+                }
+
+                int repeat = 1;
+                bool tap = false;
+                if (command.starts_with("repeat "))
+                {
+                    std::istringstream stream(command.substr(7));
+                    std::string repeatedCommand;
+                    if (!(stream >> repeatedCommand >> repeat) || repeat < 1 || repeat > 1000)
+                    {
+                        std::cerr << "stdio: repeat syntax is: repeat <command> <1..1000>\n";
+                        continue;
+                    }
+                    command = repeatedCommand;
+                }
+                if (command.starts_with("tap "))
+                {
+                    command = command.substr(4);
+                    tap = true;
+                }
+                if (command.starts_with("taprepeat "))
+                {
+                    std::istringstream stream(command.substr(10));
+                    if (!(stream >> command >> repeat) || repeat < 1 || repeat > 1000)
+                    {
+                        std::cerr << "stdio: taprepeat syntax is: taprepeat <direction> <1..1000>\n";
+                        continue;
+                    }
+                    tap = true;
+                }
+
+                SDL_Keycode key = SDLK_UNKNOWN;
+                bool press = false;
+                if (command == "up" || command == "w")
+                {
+                    key = SDLK_UP;
+                    press = !tap;
+                }
+                else if (command == "down" || command == "s")
+                {
+                    key = SDLK_DOWN;
+                    press = !tap;
+                }
+                else if (command == "left" || command == "a")
+                {
+                    key = SDLK_LEFT;
+                    press = !tap;
+                }
+                else if (command == "right" || command == "d")
+                {
+                    key = SDLK_RIGHT;
+                    press = !tap;
+                }
+                else if (command == "enter" || command == "return")
+                {
+                    key = SDLK_RETURN;
+                }
+                else if (command == "space")
+                {
+                    key = SDLK_SPACE;
+                }
+                else if (command == "escape" || command == "esc")
+                {
+                    key = SDLK_ESCAPE;
+                }
+                else if (command == "tab")
+                {
+                    key = SDLK_TAB;
+                }
+                else if (command == "stop")
+                {
+                    for (SDL_Keycode direction : { SDLK_UP, SDLK_DOWN, SDLK_LEFT, SDLK_RIGHT })
+                    {
+                        SDL_Event input = {};
+                        input.type = SDL_EVENT_KEY_UP;
+                        input.key.key = direction;
+                        SDL_PushEvent(&input);
+                    }
+                    continue;
+                }
+                else
+                {
+                    std::cerr << "stdio: unknown command: " << command << '\n';
+                    continue;
+                }
+
+                SDL_Event input = {};
+                input.type = press ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+                input.key.key = key;
+                for (int i = 0; i < repeat; ++i)
+                {
+                    const unsigned int promptSequence = HeadlessPromptSequence.load();
+                    const unsigned int menuSequence = HeadlessMenuSequence.load();
+                    SDL_PushEvent(&input);
+                    if (Headless && repeat > 1 && !tap)
+                    {
+                        while (HeadlessPromptSequence.load() == promptSequence && HeadlessMenuSequence.load() == menuSequence)
+                        {
+                            SDL_Delay(10);
+                        }
+                        if (HeadlessMenuSequence.load() != menuSequence)
+                        {
+                            break;
+                        }
+                    }
+                    else if (repeat > 1)
+                    {
+                        SDL_Delay(50);
+                    }
+                }
+            }
+        })
+        .detach();
 }
 
 //----------------------------------------------------------------------
@@ -1631,7 +1770,7 @@ int LoadPNGTiles(const std::string& path, TPNGIndexArray& PNGIndexArray, int Loa
 
             fileExt = DetectTileExtensionInZip(zip, maxCount);
 
-                        PNGIndexArray.resize(9999);
+            PNGIndexArray.resize(9999);
             offset.resize(9999 * 2, 0);
 
             std::vector<std::string> files = zip.getFileNames();
@@ -1722,7 +1861,7 @@ int LoadPNGTiles(const std::string& path, TPNGIndexArray& PNGIndexArray, int Loa
         }
         fileExt = DetectTileExtensionInDirectory(localpath, maxCount);
 
-        auto files =  filefunc::getFilesInPath(AppPath + localpath);
+        auto files = filefunc::getFilesInPath(AppPath + localpath);
 
         PNGIndexArray.resize(9999);
         offset.resize(9999 * 2, 0);
@@ -1730,13 +1869,13 @@ int LoadPNGTiles(const std::string& path, TPNGIndexArray& PNGIndexArray, int Loa
         // 计算合法贴图文件总数, 并指定索引数据
         int count = 0;
         result = 0;
-        for (auto& file: files)
+        for (auto& file : files)
         {
             auto nums = strfunc::findNumbers<int>(file);
             int i = -1, j = -1;
             if (nums.size() >= 1)
             {
-                i = nums[0];                
+                i = nums[0];
             }
             if (nums.size() >= 2)
             {
@@ -1752,15 +1891,15 @@ int LoadPNGTiles(const std::string& path, TPNGIndexArray& PNGIndexArray, int Loa
             idx.Frame = 0;
             idx.FileExt = fileExt;
             count++;
-            if (j<0)
+            if (j < 0)
             {
-                idx.PointerNum = count;                
-                idx.Frame = 1;                
+                idx.PointerNum = count;
+                idx.Frame = 1;
             }
             else
             {
                 idx.PointerNum = count;
-                idx.Frame = j+1;
+                idx.Frame = j + 1;
             }
             idx.x = offset[i * 2];
             idx.y = offset[i * 2 + 1];

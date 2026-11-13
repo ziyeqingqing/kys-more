@@ -2,19 +2,19 @@
 // 对应 kys_event.pas
 
 #include "kys_event.h"
-#include "kys_main.h"
-#include "kys_engine.h"
-#include "kys_draw.h"
 #include "kys_battle.h"
 #include "kys_cifa.h"
+#include "kys_draw.h"
+#include "kys_engine.h"
+#include "kys_main.h"
 
-#include <cstring>
-#include <cstdlib>
-#include <cmath>
-#include <algorithm>
-#include <cstdio>
-#include <format>
 #include "filefunc.h"
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <format>
 
 // ---- 事件指令 ----
 
@@ -33,9 +33,13 @@ void instruct_1(int talknum, int headnum, int dismode)
 {
     int namenum = headnum;
     if (dismode == 2 || dismode == 3)
+    {
         headnum = -1;
+    }
     if (MODVersion == 81)
+    {
         namenum = -2;
+    }
     NewTalk(headnum, talknum, namenum, dismode % 2, 0, 0, 0);
 }
 
@@ -43,11 +47,17 @@ void instruct_1(int talknum, int headnum, int dismode)
 void SetRolePic(int step, int pic)
 {
     if (step >= 0)
+    {
         SStep = step;
+    }
     if (step >= 7)
+    {
         step = 1;
+    }
     if (pic < 0)
+    {
         CurSceneRolePic = BEGIN_WALKPIC2 + SFace * 7 + SStep;
+    }
 }
 
 // instruct_2: 得到物品可显示数量
@@ -70,7 +80,9 @@ void instruct_2(int inum, int amount)
     DrawEngShadowText(word, x + 40 + 20 + l1 * 10, 3 + y, 0, 0x202020);
     std::string w2;
     if (amount >= 0)
+    {
         w2 = "得到";
+    }
     else
     {
         w2 = "失去";
@@ -88,7 +100,9 @@ void instruct_2(int inum, int amount)
             Redraw();
         }
         else
+        {
             WaitAnyKey();
+        }
     }
     else
     {
@@ -102,7 +116,7 @@ void ReArrangeItem(int sort)
 {
     int p = 0;
     std::vector<int> item(MAX_ITEM_AMOUNT);
-    std::vector<int> amount(1002, 0); // max item count
+    std::vector<int> amount(1002, 0);    // max item count
 
     for (int i = 0; i < MAX_ITEM_AMOUNT; i++)
     {
@@ -115,7 +129,9 @@ void ReArrangeItem(int sort)
                 p++;
             }
             else
+            {
                 amount[RItemList[i].Number] += RItemList[i].Amount;
+            }
         }
     }
 
@@ -158,26 +174,49 @@ void ReArrangeItem(int sort)
 // instruct_3: 改变事件
 void instruct_3(std::vector<int> list)
 {
-    if (list.size() < 13) return;
+    if (list.size() < 13)
+    {
+        return;
+    }
 
     int curPic = 0;
     if (CurEvent > 0)
+    {
         curPic = DData[CurScene][CurEvent][5];
-    if (list[0] == -2) list[0] = CurScene;
-    if (list[1] == -2) list[1] = CurEvent;
-    if (list[11] == -2) list[11] = DData[list[0]][list[1]][9];
-    if (list[12] == -2) list[12] = DData[list[0]][list[1]][10];
+    }
+    if (list[0] == -2)
+    {
+        list[0] = CurScene;
+    }
+    if (list[1] == -2)
+    {
+        list[1] = CurEvent;
+    }
+    if (list[11] == -2)
+    {
+        list[11] = DData[list[0]][list[1]][9];
+    }
+    if (list[12] == -2)
+    {
+        list[12] = DData[list[0]][list[1]][10];
+    }
     int preEventPic = DData[list[0]][list[1]][5];
 
     bool ModifyS = true;
     if ((MODVersion == 12 || MODVersion == 31) && list[0] != CurScene)
+    {
         ModifyS = false;
+    }
     if (ModifyS)
+    {
         SData[list[0]][3][DData[list[0]][list[1]][10]][DData[list[0]][list[1]][9]] = -1;
+    }
     for (int i = 0; i <= 10; i++)
     {
         if (list[2 + i] != -2)
+        {
             DData[list[0]][list[1]][i] = list[2 + i];
+        }
     }
     SData[list[0]][3][DData[list[0]][list[1]][10]][DData[list[0]][list[1]][9]] = list[1];
 
@@ -188,7 +227,9 @@ void instruct_3(std::vector<int> list)
         Redraw();
     }
     if (list[0] == CurScene && preEventPic != DData[list[0]][list[1]][5])
+    {
         NeedRefreshScene = 1;
+    }
 }
 
 // instruct_4: 是否使用了某剧情物品
@@ -200,7 +241,7 @@ int instruct_4(int inum, int jump1, int jump2)
 // instruct_5: 询问是否战斗
 int instruct_5(int jump1, int jump2)
 {
-    std::string menuString[2] = {"取消", "戰鬥"}; // 取消, 戰鬥
+    std::string menuString[2] = { "取消", "戰鬥" };    // 取消, 戰鬥
     std::string str = "是否與之戰鬥？";
     DrawTextWithRect(str.c_str(), CENTER_X - 75, CENTER_Y - 85, 0, 0, 0x202020);
     std::vector<std::string> ms(menuString, menuString + 2);
@@ -216,7 +257,9 @@ int instruct_6(int battlenum, int jump1, int jump2, int getexp)
 {
     int result = jump2;
     if (ForceBattleWin == 1 || Battle(battlenum, getexp))
+    {
         result = jump1;
+    }
     return result;
 }
 
@@ -229,7 +272,7 @@ void instruct_8(int musicnum)
 // instruct_9: 询问是否加入
 int instruct_9(int jump1, int jump2)
 {
-    std::string menuString[2] = {"取消", "要求"}; // 取消, 要求
+    std::string menuString[2] = { "取消", "要求" };    // 取消, 要求
     std::string str = "是否要求加入？";
     DrawTextWithRect(str.c_str(), CENTER_X - 75, CENTER_Y - 85, 0, 0, 0x202020);
     std::vector<std::string> ms(menuString, menuString + 2);
@@ -253,7 +296,9 @@ void instruct_10(int rnum)
                 if (Rrole[rnum].TakingItem[i1] >= 0 && Rrole[rnum].TakingItemAmount[i1] >= 0)
                 {
                     if (Rrole[rnum].TakingItemAmount[i1] == 0)
+                    {
                         Rrole[rnum].TakingItemAmount[i1] = 1;
+                    }
                     instruct_2(Rrole[rnum].TakingItem[i1], Rrole[rnum].TakingItemAmount[i1]);
                     Rrole[rnum].TakingItem[i1] = -1;
                     Rrole[rnum].TakingItemAmount[i1] = 0;
@@ -348,7 +393,9 @@ int instruct_16(int rnum, int jump1, int jump2)
     for (int i = 0; i < 6; i++)
     {
         if (TeamList[i] == rnum)
+        {
             return jump1;
+        }
     }
     return jump2;
 }
@@ -356,11 +403,19 @@ int instruct_16(int rnum, int jump1, int jump2)
 // instruct_17: 改变场景数据
 void instruct_17(std::vector<int> list)
 {
-    if (list.size() < 5) return;
-    if (list[0] == -2) list[0] = CurScene;
+    if (list.size() < 5)
+    {
+        return;
+    }
+    if (list[0] == -2)
+    {
+        list[0] = CurScene;
+    }
     SData[list[0]][list[1]][list[3]][list[2]] = list[4];
     if (list[0] == CurScene)
+    {
         NeedRefreshScene = 1;
+    }
 }
 
 // instruct_18: 是否有某物品
@@ -369,7 +424,9 @@ int instruct_18(int inum, int jump1, int jump2)
     for (int i = 0; i < MAX_ITEM_AMOUNT; i++)
     {
         if (RItemList[i].Number == inum)
+        {
             return jump1;
+        }
     }
     return jump2;
 }
@@ -392,7 +449,9 @@ int instruct_20(int jump1, int jump2)
     for (int i = 0; i < 6; i++)
     {
         if (TeamList[i] < 0)
+        {
             return jump2;
+        }
     }
     return jump1;
 }
@@ -412,14 +471,18 @@ void instruct_21(int rnum)
         }
     }
     for (int i = 0; i < 6; i++)
+    {
         TeamList[i] = newlist[i];
+    }
 }
 
 // instruct_22: 清空所有队友MP
 void instruct_22()
 {
     for (int i = 0; i < 6; i++)
+    {
         Rrole[TeamList[i]].CurrentMP = 0;
+    }
 }
 
 // instruct_23: 设置用毒能力
@@ -436,7 +499,10 @@ void instruct_24()
 // instruct_25: 滚动场景（不显示主角）
 void instruct_25(int x1, int y1, int x2, int y2)
 {
-    auto sgn = [](int v) -> int { return (v > 0) ? 1 : ((v < 0) ? -1 : 0); };
+    auto sgn = [](int v) -> int
+    {
+        return (v > 0) ? 1 : ((v < 0) ? -1 : 0);
+    };
     int s = sgn(x2 - x1);
     int i = x1 + s;
     Cx = y1;
@@ -451,7 +517,10 @@ void instruct_25(int x1, int y1, int x2, int y2)
             DrawScene();
             UpdateAllScreen();
             i += s;
-            if (s * (x2 - i) < 0) break;
+            if (s * (x2 - i) < 0)
+            {
+                break;
+            }
         }
     }
     s = sgn(y2 - y1);
@@ -466,7 +535,10 @@ void instruct_25(int x1, int y1, int x2, int y2)
             DrawScene();
             UpdateAllScreen();
             i += s;
-            if (s * (y2 - i) < 0) break;
+            if (s * (y2 - i) < 0)
+            {
+                break;
+            }
         }
     }
     Cx = y2;
@@ -476,7 +548,10 @@ void instruct_25(int x1, int y1, int x2, int y2)
 // instruct_26: 修改事件偏移
 void instruct_26(int snum, int eNum, int add1, int add2, int add3)
 {
-    if (snum == -2) snum = CurScene;
+    if (snum == -2)
+    {
+        snum = CurScene;
+    }
     DData[snum][eNum][2] += add1;
     DData[snum][eNum][3] += add2;
     DData[snum][eNum][4] += add3;
@@ -486,7 +561,9 @@ void instruct_26(int snum, int eNum, int add1, int add2, int add3)
 void instruct_27(int eNum, int beginpic, int endpic)
 {
     if (eNum >= 0 && DData[CurScene][eNum][10] == Sx && DData[CurScene][eNum][9] == Sy)
+    {
         eNum = -1;
+    }
     if (eNum == -1)
     {
         int i = beginpic;
@@ -498,7 +575,10 @@ void instruct_27(int eNum, int beginpic, int endpic)
             DrawScene();
             UpdateAllScreen();
             i++;
-            if (i > endpic) break;
+            if (i > endpic)
+            {
+                break;
+            }
         }
     }
     else
@@ -514,7 +594,10 @@ void instruct_27(int eNum, int beginpic, int endpic)
             DrawScene();
             UpdateAllScreen();
             i++;
-            if (i > endpic) break;
+            if (i > endpic)
+            {
+                break;
+            }
         }
     }
 }
@@ -523,7 +606,9 @@ void instruct_27(int eNum, int beginpic, int endpic)
 int instruct_28(int rnum, int e1, int e2, int jump1, int jump2)
 {
     if (Rrole[rnum].Ethics >= e1 && Rrole[rnum].Ethics <= e2)
+    {
         return jump1;
+    }
     return jump2;
 }
 
@@ -531,18 +616,29 @@ int instruct_28(int rnum, int e1, int e2, int jump1, int jump2)
 int instruct_29(int rnum, int r1, int r2, int jump1, int jump2)
 {
     if (Rrole[rnum].Attack >= r1)
+    {
         return jump1;
+    }
     return jump2;
 }
 
 // instruct_30: 主角行走动画
 void instruct_30(int x1, int y1, int x2, int y2)
 {
-    auto sgn = [](int v) -> int { return (v > 0) ? 1 : ((v < 0) ? -1 : 0); };
+    auto sgn = [](int v) -> int
+    {
+        return (v > 0) ? 1 : ((v < 0) ? -1 : 0);
+    };
     int s = sgn(x2 - x1);
     Sy = x1 + s;
-    if (s > 0) SFace = 1;
-    if (s < 0) SFace = 2;
+    if (s > 0)
+    {
+        SFace = 1;
+    }
+    if (s < 0)
+    {
+        SFace = 2;
+    }
     if (s != 0)
     {
         while (SDL_PollEvent(&event) || true)
@@ -550,32 +646,52 @@ void instruct_30(int x1, int y1, int x2, int y2)
             CheckBasicEvent();
             SDL_Delay(50);
             SStep++;
-            if (SStep >= 7) SStep = 1;
+            if (SStep >= 7)
+            {
+                SStep = 1;
+            }
             CurSceneRolePic = BEGIN_WALKPIC2 + SFace * 7 + SStep;
-            Cx = Sx; Cy = Sy;
+            Cx = Sx;
+            Cy = Sy;
             DrawScene();
             UpdateAllScreen();
             Sy += s;
-            if (s * (x2 - Sy) < 0) break;
+            if (s * (x2 - Sy) < 0)
+            {
+                break;
+            }
         }
     }
     s = sgn(y2 - y1);
     Sx = y1 + s;
-    if (s > 0) SFace = 3;
-    if (s < 0) SFace = 0;
+    if (s > 0)
+    {
+        SFace = 3;
+    }
+    if (s < 0)
+    {
+        SFace = 0;
+    }
     if (s != 0)
     {
         while (SDL_PollEvent(&event) || true)
         {
             SDL_Delay(50);
             SStep++;
-            if (SStep >= 7) SStep = 1;
+            if (SStep >= 7)
+            {
+                SStep = 1;
+            }
             CurSceneRolePic = BEGIN_WALKPIC2 + SFace * 7 + SStep;
-            Cx = Sx; Cy = Sy;
+            Cx = Sx;
+            Cy = Sy;
             DrawScene();
             UpdateAllScreen();
             Sx += s;
-            if (s * (y2 - Sx) < 0) break;
+            if (s * (y2 - Sx) < 0)
+            {
+                break;
+            }
         }
     }
     Sx = y2;
@@ -589,11 +705,16 @@ void instruct_30(int x1, int y1, int x2, int y2)
 // instruct_31: 判断银两是否足够
 int instruct_31(int moneynum, int jump1, int jump2)
 {
-    if (moneynum <= 0) return jump1;
+    if (moneynum <= 0)
+    {
+        return jump1;
+    }
     for (int i = 0; i < MAX_ITEM_AMOUNT; i++)
     {
         if (RItemList[i].Number == MONEY_ID && RItemList[i].Amount >= moneynum)
+        {
             return jump1;
+        }
     }
     return jump2;
 }
@@ -601,7 +722,10 @@ int instruct_31(int moneynum, int jump1, int jump2)
 // instruct_32: 增减物品数量（不显示）
 void instruct_32(int inum, int amount)
 {
-    if (amount == 0) return;
+    if (amount == 0)
+    {
+        return;
+    }
     int i = 0;
     while (RItemList[i].Number >= 0 && i < MAX_ITEM_AMOUNT)
     {
@@ -609,9 +733,13 @@ void instruct_32(int inum, int amount)
         {
             RItemList[i].Amount += amount;
             if (RItemList[i].Amount < 0 && amount >= 0)
+            {
                 RItemList[i].Amount = 0x7FFFFFFF;
+            }
             if (RItemList[i].Amount < 0 && amount < 0)
+            {
                 RItemList[i].Amount = 0;
+            }
             break;
         }
         i++;
@@ -633,8 +761,14 @@ void instruct_33(int rnum, int mnum, int dismode)
         int p = -1, pm = -1;
         for (int i = 0; i < 4; i++)
         {
-            if (Rrole[rnum].NeiGong[i] <= 0 && p < 0) p = i;
-            if (Rrole[rnum].NeiGong[i] == mnum) pm = i;
+            if (Rrole[rnum].NeiGong[i] <= 0 && p < 0)
+            {
+                p = i;
+            }
+            if (Rrole[rnum].NeiGong[i] == mnum)
+            {
+                pm = i;
+            }
         }
         int idx = (pm >= 0) ? pm : p;
         if (idx >= 0)
@@ -642,10 +776,14 @@ void instruct_33(int rnum, int mnum, int dismode)
             if (Rrole[rnum].NeiGong[idx] <= 0 || Rrole[rnum].NeiGong[idx] == mnum)
             {
                 if (Rrole[rnum].NeiGong[idx] > 0)
+                {
                     Rrole[rnum].NGLevel[idx] += 100;
+                }
                 Rrole[rnum].NeiGong[idx] = mnum;
                 if (Rrole[rnum].NGLevel[idx] > 999)
+                {
                     Rrole[rnum].NGLevel[idx] = 999;
+                }
             }
         }
     }
@@ -655,8 +793,14 @@ void instruct_33(int rnum, int mnum, int dismode)
         int p = -1, pm = -1;
         for (int i = 0; i < 10; i++)
         {
-            if (Rrole[rnum].Magic[i] <= 0 && p < 0) p = i;
-            if (Rrole[rnum].Magic[i] == mnum) pm = i;
+            if (Rrole[rnum].Magic[i] <= 0 && p < 0)
+            {
+                p = i;
+            }
+            if (Rrole[rnum].Magic[i] == mnum)
+            {
+                pm = i;
+            }
         }
         int idx = (pm >= 0) ? pm : p;
         if (idx >= 0)
@@ -664,10 +808,14 @@ void instruct_33(int rnum, int mnum, int dismode)
             if (Rrole[rnum].Magic[idx] <= 0 || Rrole[rnum].Magic[idx] == mnum)
             {
                 if (Rrole[rnum].Magic[idx] > 0)
+                {
                     Rrole[rnum].MagLevel[idx] += 100;
+                }
                 Rrole[rnum].Magic[idx] = mnum;
                 if (Rrole[rnum].MagLevel[idx] > 999)
+                {
                     Rrole[rnum].MagLevel[idx] = 999;
+                }
             }
         }
     }
@@ -682,7 +830,9 @@ void instruct_33(int rnum, int mnum, int dismode)
 void instruct_34(int rnum, int iq)
 {
     if (Rrole[rnum].Aptitude + iq <= 100)
+    {
         Rrole[rnum].Aptitude += iq;
+    }
     else
     {
         iq = 100 - Rrole[rnum].Aptitude;
@@ -732,20 +882,33 @@ int instruct_36(int sexual, int jump1, int jump2)
 void instruct_37(int Ethics)
 {
     Rrole[0].Ethics += Ethics;
-    if (Rrole[0].Ethics > 100) Rrole[0].Ethics = 100;
-    if (Rrole[0].Ethics < 0) Rrole[0].Ethics = 0;
+    if (Rrole[0].Ethics > 100)
+    {
+        Rrole[0].Ethics = 100;
+    }
+    if (Rrole[0].Ethics < 0)
+    {
+        Rrole[0].Ethics = 0;
+    }
 }
 
 // instruct_38: 替换场景贴图
 void instruct_38(int snum, int layernum, int oldpic, int newpic)
 {
-    if (snum == -2) snum = CurScene;
+    if (snum == -2)
+    {
+        snum = CurScene;
+    }
     for (int i1 = 0; i1 < 64; i1++)
+    {
         for (int i2 = 0; i2 < 64; i2++)
         {
             if (SData[snum][layernum][i1][i2] == oldpic)
+            {
                 SData[snum][layernum][i1][i2] = newpic;
+            }
         }
+    }
     if (snum == CurScene)
     {
         Redraw();
@@ -808,7 +971,9 @@ int instruct_42(int jump1, int jump2)
     for (int i = 0; i < 6; i++)
     {
         if (Rrole[TeamList[i]].Sexual == 1)
+        {
             return jump1;
+        }
     }
     return jump2;
 }
@@ -819,7 +984,9 @@ int instruct_43(int inum, int jump1, int jump2)
     for (int i = 0; i < MAX_ITEM_AMOUNT; i++)
     {
         if (RItemList[i].Number == inum)
+        {
             return jump1;
+        }
     }
     return jump2;
 }
@@ -839,7 +1006,10 @@ void instruct_44(int enum1, int beginpic1, int endpic1, int enum2, int beginpic2
         DrawScene();
         UpdateAllScreen();
         i++;
-        if (i > endpic1 - beginpic1) break;
+        if (i > endpic1 - beginpic1)
+        {
+            break;
+        }
     }
 }
 
@@ -860,7 +1030,10 @@ void instruct_44e(int enum1, int beginpic1, int endpic1, int enum2, int beginpic
         DrawScene();
         UpdateAllScreen();
         i++;
-        if (i > endpic1 - beginpic1) break;
+        if (i > endpic1 - beginpic1)
+        {
+            break;
+        }
     }
 }
 
@@ -873,9 +1046,18 @@ void Show3HintString(const std::string& str1, const std::string& str2, const std
     int l = l1 + l2 + l3;
     int x = CENTER_X - l * 5;
     DrawTextFrame(x - 19, 150, l);
-    if (l1 > 0) DrawShadowText(str1.c_str(), x, 153, ColColor(0x64), ColColor(0x66));
-    if (l2 > 0) DrawShadowText(str2.c_str(), x + l1 * 10, 153, 0, 0x202020);
-    if (l3 > 0) DrawShadowText(str3.c_str(), x + l1 * 10 + l2 * 10, 153, ColColor(0x64), ColColor(0x66));
+    if (l1 > 0)
+    {
+        DrawShadowText(str1.c_str(), x, 153, ColColor(0x64), ColColor(0x66));
+    }
+    if (l2 > 0)
+    {
+        DrawShadowText(str2.c_str(), x + l1 * 10, 153, 0, 0x202020);
+    }
+    if (l3 > 0)
+    {
+        DrawShadowText(str3.c_str(), x + l1 * 10 + l2 * 10, 153, ColColor(0x64), ColColor(0x66));
+    }
     UpdateAllScreen();
     WaitAnyKey();
     Redraw();
@@ -935,17 +1117,26 @@ void instruct_49(int rnum, int MPpro)
 // instruct_50: 扩展指令
 int instruct_50(std::vector<int> list)
 {
-    if (list.size() < 7) return 0;
+    if (list.size() < 7)
+    {
+        return 0;
+    }
     if (list[0] <= 128)
+    {
         return instruct_50e(list[0], list[1], list[2], list[3], list[4], list[5], list[6]);
+    }
     else
     {
         int result = list[6];
         int p = 0;
         for (int i = 0; i < 5; i++)
+        {
             p += instruct_18(list[i], 1, 0);
+        }
         if (p == 5)
+        {
             result = list[5];
+        }
         return result;
     }
 }
@@ -968,21 +1159,23 @@ void ShowRolePro(int rnum, int datalist, const std::string& word)
 void instruct_52()
 {
     int idx = offsetof(TRole, Ethics) / sizeof(int);
-    ShowRolePro(0, idx, "你的品德指數為："); // 你的品德指數為：
+    ShowRolePro(0, idx, "你的品德指數為：");    // 你的品德指數為：
 }
 
 // instruct_53: 显示声望
 void instruct_53()
 {
     int idx = offsetof(TRole, Repute) / sizeof(int);
-    ShowRolePro(0, idx, "你的聲望指數為："); // 你的聲望指數為：
+    ShowRolePro(0, idx, "你的聲望指數為：");    // 你的聲望指數為：
 }
 
 // instruct_54: 开放所有场景
 void instruct_54()
 {
     for (int i = 0; i <= 100; i++)
+    {
         Rscene[i].EnCondition = 0;
+    }
     Rscene[2].EnCondition = 2;
     Rscene[38].EnCondition = 2;
     Rscene[75].EnCondition = 1;
@@ -1001,7 +1194,7 @@ void instruct_56(int Repute)
     Rrole[0].Repute += Repute;
     if (Rrole[0].Repute > 200 && Rrole[0].Repute - Repute <= 200)
     {
-        instruct_3({70, 11, 0, 11, 0x3A4, -1, -1, 0x1F20, 0x1F20, 0x1F20, 0, 18, 21});
+        instruct_3({ 70, 11, 0, 11, 0x3A4, -1, -1, 0x1F20, 0x1F20, 0x1F20, 0, 18, 21 });
     }
 }
 
@@ -1054,13 +1247,18 @@ void instruct_58()
 void instruct_59()
 {
     for (int i = 1; i <= 5; i++)
+    {
         CallEvent(BEGIN_LEAVE_EVENT + TeamList[i] * 2);
+    }
 }
 
 // instruct_60: 判断事件贴图
 int instruct_60(int snum, int eNum, int pic, int jump1, int jump2)
 {
-    if (snum == -2) snum = CurScene;
+    if (snum == -2)
+    {
+        snum = CurScene;
+    }
     return (DData[snum][eNum][5] == pic) ? jump1 : jump2;
 }
 
@@ -1071,7 +1269,9 @@ int instruct_61(int jump1, int jump2)
     for (int i = 11; i <= 24; i++)
     {
         if (DData[CurScene][i][5] != 4664)
+        {
             result = jump2;
+        }
     }
     return result;
 }
@@ -1095,7 +1295,10 @@ void TextAmi(const std::string& filename)
     // 读取文件内容
     std::string fullpath = AppPath + filename;
     FILE* f = fopen(fullpath.c_str(), "rb");
-    if (!f) return;
+    if (!f)
+    {
+        return;
+    }
     fseek(f, 0, SEEK_END);
     long len = ftell(f);
     fseek(f, 0, SEEK_SET);
@@ -1108,7 +1311,10 @@ void TextAmi(const std::string& filename)
     std::string line;
     for (int i = 0; i < (int)str.size(); i++)
     {
-        if (str[i] == '\n') str[i] = ' ';
+        if (str[i] == '\n')
+        {
+            str[i] = ' ';
+        }
         if (str[i] == '\r')
         {
             DrawShadowText(line.c_str(), x, y, ColColor(0xFF), ColColor(0xFF));
@@ -1141,10 +1347,17 @@ void EndAmi()
     std::string line;
     for (auto& ch : content)
     {
-        if (ch == '\n') { words.push_back(line); line.clear(); }
+        if (ch == '\n')
+        {
+            words.push_back(line);
+            line.clear();
+        }
         else if (ch != '\r') { line += ch; }
     }
-    if (!line.empty()) words.push_back(line);
+    if (!line.empty())
+    {
+        words.push_back(line);
+    }
 
     PlayMP3(StartMusic, -1);
     ScrollTextAmi(words, 22, 21, 25, 1, 40, 0, 30, -1, 0);
@@ -1211,50 +1424,101 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
 
     switch (code)
     {
-    case 0: // 赋值
+    case 0:    // 赋值
         x50[e1] = e2;
         break;
-    case 1: // 写组
+    case 1:    // 写组
         t1 = e3 + e_GetValue(0, e1, e4);
         x50[t1] = e_GetValue(1, e1, e5);
-        if (e2 == 1) x50[t1] &= 0xFF;
+        if (e2 == 1)
+        {
+            x50[t1] &= 0xFF;
+        }
         break;
-    case 2: // 读组
+    case 2:    // 读组
         t1 = e3 + e_GetValue(0, e1, e4);
         x50[e5] = x50[t1];
-        if (e2 == 1) x50[t1] &= 0xFF;
+        if (e2 == 1)
+        {
+            x50[t1] &= 0xFF;
+        }
         break;
-    case 3: // 算术
+    case 3:    // 算术
         t1 = e_GetValue(0, e1, e5);
         switch (e2)
         {
         case 0: x50[e3] = x50[e4] + t1; break;
         case 1: x50[e3] = x50[e4] - t1; break;
         case 2: x50[e3] = x50[e4] * t1; break;
-        case 3: if (t1 != 0) x50[e3] = x50[e4] / t1; break;
-        case 4: if (t1 != 0) x50[e3] = x50[e4] % t1; break;
-        case 5: if (t1 != 0) x50[e3] = (uint16_t)x50[e4] / t1; break;
+        case 3:
+            if (t1 != 0)
+            {
+                x50[e3] = x50[e4] / t1;
+            }
+            break;
+        case 4:
+            if (t1 != 0)
+            {
+                x50[e3] = x50[e4] % t1;
+            }
+            break;
+        case 5:
+            if (t1 != 0)
+            {
+                x50[e3] = (uint16_t)x50[e4] / t1;
+            }
+            break;
         }
         break;
-    case 4: // 比较
+    case 4:    // 比较
         x50[0x7000] = 0;
         t1 = e_GetValue(0, e1, e4);
         switch (e2)
         {
-        case 0: if (!(x50[e3] < t1)) x50[0x7000] = 1; break;
-        case 1: if (!(x50[e3] <= t1)) x50[0x7000] = 1; break;
-        case 2: if (!(x50[e3] == t1)) x50[0x7000] = 1; break;
-        case 3: if (!(x50[e3] != t1)) x50[0x7000] = 1; break;
-        case 4: if (!(x50[e3] >= t1)) x50[0x7000] = 1; break;
-        case 5: if (!(x50[e3] > t1)) x50[0x7000] = 1; break;
+        case 0:
+            if (!(x50[e3] < t1))
+            {
+                x50[0x7000] = 1;
+            }
+            break;
+        case 1:
+            if (!(x50[e3] <= t1))
+            {
+                x50[0x7000] = 1;
+            }
+            break;
+        case 2:
+            if (!(x50[e3] == t1))
+            {
+                x50[0x7000] = 1;
+            }
+            break;
+        case 3:
+            if (!(x50[e3] != t1))
+            {
+                x50[0x7000] = 1;
+            }
+            break;
+        case 4:
+            if (!(x50[e3] >= t1))
+            {
+                x50[0x7000] = 1;
+            }
+            break;
+        case 5:
+            if (!(x50[e3] > t1))
+            {
+                x50[0x7000] = 1;
+            }
+            break;
         case 6: x50[0x7000] = 0; break;
         case 7: x50[0x7000] = 1; break;
         }
         break;
-    case 5: // 清零
+    case 5:    // 清零
         memset(x50, 0, sizeof(x50));
         break;
-    case 8: // 读对话到字符串
+    case 8:    // 读对话到字符串
     {
         t1 = e_GetValue(0, e1, e2);
         if (t1 > 0 && t1 <= (int)TDEF.size())
@@ -1265,7 +1529,7 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
         }
         break;
     }
-    case 9: // 格式化字符串
+    case 9:    // 格式化字符串
     {
         e4 = e_GetValue(0, e1, e4);
         pw = (char*)&x50[e2];
@@ -1275,32 +1539,38 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
         strcpy(pw, buf);
         break;
     }
-    case 10: // 字符串长度
+    case 10:    // 字符串长度
         x50[e2] = DrawLength((char*)&x50[e1]);
         break;
-    case 11: // 连接字符串
+    case 11:    // 连接字符串
     {
         char* dst = (char*)&x50[e1];
         pw1 = (char*)&x50[e2];
         int len1 = (int)strlen(pw1);
         for (int j = 0; j < len1; j++)
+        {
             dst[j] = pw1[j];
+        }
         char* pw2 = (char*)&x50[e3];
         int len2 = (int)strlen(pw2);
-        for (int j = 0; j <= len2; j++)  // 包含终止符
+        for (int j = 0; j <= len2; j++)    // 包含终止符
+        {
             dst[len1 + j] = pw2[j];
+        }
         break;
     }
-    case 12: // 空格字符串
+    case 12:    // 空格字符串
     {
         e3 = e_GetValue(0, e1, e3);
         pw = (char*)&x50[e2];
         for (int j = 0; j < e3; j++)
+        {
             pw[j] = ' ';
+        }
         pw[e3] = 0;
         break;
     }
-    case 16: // 写R数据
+    case 16:    // 写R数据
     {
         e3 = e_GetValue(0, e1, e3);
         e4 = e_GetValue(1, e1, e4);
@@ -1311,14 +1581,17 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
         case 1: Ritem[e3].Data[e4 / 2] = e5; break;
         case 2:
             Rscene[e3].Data[e4 / 2] = e5;
-            if (e4 >= 20 && e4 < 28) ReSetEntrance();
+            if (e4 >= 20 && e4 < 28)
+            {
+                ReSetEntrance();
+            }
             break;
         case 3: Rmagic[e3].Data[e4 / 2] = e5; break;
         case 4: RShop[e3].Data[e4 / 2] = e5; break;
         }
         break;
     }
-    case 17: // 读R数据
+    case 17:    // 读R数据
     {
         e3 = e_GetValue(0, e1, e3);
         e4 = e_GetValue(1, e1, e4);
@@ -1332,16 +1605,16 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
         }
         break;
     }
-    case 18: // 写队伍数据
+    case 18:    // 写队伍数据
         e2 = e_GetValue(0, e1, e2);
         e3 = e_GetValue(1, e1, e3);
         TeamList[e2] = e3;
         break;
-    case 19: // 读队伍数据
+    case 19:    // 读队伍数据
         e2 = e_GetValue(0, e1, e2);
         x50[e3] = TeamList[e2];
         break;
-    case 20: // 获取物品数量
+    case 20:    // 获取物品数量
     {
         e2 = e_GetValue(0, e1, e2);
         x50[e3] = 0;
@@ -1355,37 +1628,43 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
         }
         break;
     }
-    case 21: // 写场景事件
+    case 21:    // 写场景事件
         e2 = e_GetValue(0, e1, e2);
         e3 = e_GetValue(1, e1, e3);
         e4 = e_GetValue(2, e1, e4);
         e5 = e_GetValue(3, e1, e5);
         DData[e2][e3][e4] = e5;
-        if (e2 == CurScene) NeedRefreshScene = 1;
+        if (e2 == CurScene)
+        {
+            NeedRefreshScene = 1;
+        }
         break;
-    case 22: // 读场景事件
+    case 22:    // 读场景事件
         e2 = e_GetValue(0, e1, e2);
         e3 = e_GetValue(1, e1, e3);
         e4 = e_GetValue(2, e1, e4);
         x50[e5] = DData[e2][e3][e4];
         break;
-    case 23: // 写场景S数据
+    case 23:    // 写场景S数据
         e2 = e_GetValue(0, e1, e2);
         e3 = e_GetValue(1, e1, e3);
         e4 = e_GetValue(2, e1, e4);
         e5 = e_GetValue(3, e1, e5);
         e6 = e_GetValue(4, e1, e6);
         SData[e2][e3][e5][e4] = e6;
-        if (e2 == CurScene) NeedRefreshScene = 1;
+        if (e2 == CurScene)
+        {
+            NeedRefreshScene = 1;
+        }
         break;
-    case 24: // 读场景S数据
+    case 24:    // 读场景S数据
         e2 = e_GetValue(0, e1, e2);
         e3 = e_GetValue(1, e1, e3);
         e4 = e_GetValue(2, e1, e4);
         e5 = e_GetValue(3, e1, e5);
         x50[e6] = SData[e2][e3][e5][e4];
         break;
-    case 25: // 特殊地址
+    case 25:    // 特殊地址
     {
         e5 = e_GetValue(0, e1, e5);
         e6 = e_GetValue(1, e1, e6);
@@ -1400,9 +1679,13 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
         {
         case 0x18FE2C:
             if (e6 % 4 <= 1)
+            {
                 RItemList[e6 / 4].Number = e5;
+            }
             else
+            {
                 RItemList[e6 / 4].Amount = e5;
+            }
             break;
         case 0x051C83:
             ACol[e6] = e5 % 256;
@@ -1420,7 +1703,7 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
         UpdateAllScreen();
         break;
     }
-    case 26: // 特殊地址
+    case 26:    // 特殊地址
     {
         e6 = e_GetValue(0, e1, e6);
         uint32_t t1u = (uint16_t)e3 + (uint16_t)e4 * 0x10000 + (uint32_t)e6;
@@ -1443,9 +1726,13 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
         {
             int idx2 = t1u - 0x18FE2C;
             if (idx2 % 4 <= 1)
+            {
                 x50[e5] = RItemList[idx2 / 4].Number;
+            }
             else
+            {
                 x50[e5] = RItemList[idx2 / 4].Amount;
+            }
         }
         if (t1u >= 0x1E4A04 && t1u < 0x1E6A04)
         {
@@ -1454,7 +1741,7 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
         }
         break;
     }
-    case 27: // 读名字到字符串
+    case 27:    // 读名字到字符串
     {
         e3 = e_GetValue(0, e1, e3);
         pw = (char*)&x50[e4];
@@ -1469,30 +1756,32 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
         strcpy(pw, pw1);
         break;
     }
-    case 28: // 获取战斗编号
+    case 28:    // 获取战斗编号
         x50[e1] = x50[28005];
         break;
-    case 29: // 选择目标
+    case 29:    // 选择目标
     {
         e2 = e_GetValue(0, e1, e2);
         e3 = e_GetValue(1, e1, e3);
         if (e5 == 0)
+        {
             SelectAim(e2, e3);
+        }
         x50[e4] = BField[2][Ax][Ay];
         break;
     }
-    case 30: // 读战斗属性
+    case 30:    // 读战斗属性
         e2 = e_GetValue(0, e1, e2);
         e3 = e_GetValue(1, e1, e3);
         x50[e4] = Brole[e2].Data[e3 / 2];
         break;
-    case 31: // 写战斗属性
+    case 31:    // 写战斗属性
         e2 = e_GetValue(0, e1, e2);
         e3 = e_GetValue(1, e1, e3);
         e4 = e_GetValue(2, e1, e4);
         Brole[e2].Data[e3 / 2] = e4;
         break;
-    case 32: // 修改下一条指令
+    case 32:    // 修改下一条指令
     {
         e3 = e_GetValue(0, e1, e3);
         result = 655360 * (e3 + 1) + x50[e2];
@@ -1503,7 +1792,7 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
         }
         break;
     }
-    case 33: // 绘制字符串
+    case 33:    // 绘制字符串
     {
         e3 = e_GetValue(0, e1, e3);
         e4 = e_GetValue(1, e1, e4);
@@ -1526,7 +1815,7 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
         UpdateAllScreen();
         break;
     }
-    case 34: // 绘制背景矩形
+    case 34:    // 绘制背景矩形
         e2 = e_GetValue(0, e1, e2);
         e3 = e_GetValue(1, e1, e3);
         e4 = e_GetValue(2, e1, e4);
@@ -1534,7 +1823,7 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
         e6 = e_GetValue(4, e1, e6);
         DrawRectangle(e2, e3, e4, e5, 0, ColColor(0xFF), std::max(e6 * 255 / 100, 102));
         break;
-    case 35: // 等待按键
+    case 35:    // 等待按键
     {
         i = WaitAnyKey();
         x50[e1] = i;
@@ -1546,25 +1835,47 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
         case SDLK_DOWN: x50[e1] = 152; break;
         }
         if (i >= 256 && i < 266)
+        {
             x50[e1] = i - 208;
+        }
         break;
     }
-    case 36: // 绘制字符串带背景，按Y跳转
+    case 36:    // 绘制字符串带背景，按Y跳转
     {
         e3 = e_GetValue(0, e1, e3);
         e4 = e_GetValue(1, e1, e4);
         e5 = e_GetValue(2, e1, e5);
         pw = (char*)&x50[e2];
         pw1 = pw;
-        i1 = 1; i2 = 0; t1 = 0;
+        i1 = 1;
+        i2 = 0;
+        t1 = 0;
         while ((uint8_t)*pw > 0)
         {
-            if ((uint8_t)*pw == 0x2A) { if (t1 > i2) i2 = t1; t1 = 0; i1++; }
-            if ((uint8_t)*pw == 0x20) t1++;
-            pw++; t1++;
+            if ((uint8_t)*pw == 0x2A)
+            {
+                if (t1 > i2)
+                {
+                    i2 = t1;
+                }
+                t1 = 0;
+                i1++;
+            }
+            if ((uint8_t)*pw == 0x20)
+            {
+                t1++;
+            }
+            pw++;
+            t1++;
         }
-        if (t1 > i2) i2 = t1;
-        if (i1 == 0) i1 = 1;
+        if (t1 > i2)
+        {
+            i2 = t1;
+        }
+        if (i1 == 0)
+        {
+            i1 = 1;
+        }
         DrawTextFrame(e3 - 15, e4, i2 * 2 / 3);
         pw = (char*)&x50[e2];
         pw1 = pw;
@@ -1575,7 +1886,8 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
             {
                 *pw = 0;
                 DrawShadowText(pw1, e3 + 3, e4 + 22 * i + 2, ColColor(e5 & 0xFF), ColColor((e5 & 0xFF00) >> 8));
-                i++; pw1 = pw + 1;
+                i++;
+                pw1 = pw + 1;
             }
             pw++;
         }
@@ -1585,15 +1897,15 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
         x50[0x7000] = (i == SDLK_Y) ? 0 : 1;
         break;
     }
-    case 37: // 延时
+    case 37:    // 延时
         e2 = e_GetValue(0, e1, e2);
         SDL_Delay(e2);
         break;
-    case 38: // 随机数
+    case 38:    // 随机数
         e2 = e_GetValue(0, e1, e2);
         x50[e3] = rand() % e2;
         break;
-    case 39: // 菜单选择
+    case 39:    // 菜单选择
     case 40:
     {
         e2 = e_GetValue(0, e1, e2);
@@ -1605,14 +1917,20 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
         {
             menuStr[j] = (char*)&x50[x50[e3 + j]];
             i1 = DrawLength((char*)&x50[x50[e3 + j]]);
-            if (i1 > t1) t1 = i1;
+            if (i1 > t1)
+            {
+                t1 = i1;
+            }
         }
         int maxShow = (code == 40) ? ((e1 >> 8) & 0xFF) : 10;
-        if (maxShow == 0) maxShow = 5;
+        if (maxShow == 0)
+        {
+            maxShow = 5;
+        }
         x50[e4] = CommonScrollMenu(e5, e6, t1 * 10 + 7, e2 - 1, maxShow, menuStr) + 1;
         break;
     }
-    case 41: // 绘制图片
+    case 41:    // 绘制图片
     {
         e3 = e_GetValue(0, e1, e3);
         e4 = e_GetValue(1, e1, e4);
@@ -1620,20 +1938,27 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
         switch (e2)
         {
         case 0:
-            if (Where == 1) DrawSPic(e5 / 2, e3, e4);
-            else DrawMPic(e5 / 2, e3, e4);
+            if (Where == 1)
+            {
+                DrawSPic(e5 / 2, e3, e4);
+            }
+            else
+            {
+                DrawMPic(e5 / 2, e3, e4);
+            }
             break;
         case 1: DrawHeadPic(e5, e3, e4); break;
         }
         UpdateAllScreen();
         break;
     }
-    case 42: // 改变大地图位置
+    case 42:    // 改变大地图位置
         e2 = e_GetValue(0, e1, e2);
         e3 = e_GetValue(0, e1, e3);
-        Mx = e3; My = e2;
+        Mx = e3;
+        My = e2;
         break;
-    case 43: // 调用事件
+    case 43:    // 调用事件
     {
         e2 = e_GetValue(0, e1, e2);
         e3 = e_GetValue(1, e1, e3);
@@ -1657,32 +1982,53 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
         case 209: SetStarState(e3, e4); break;
         case 210: NewTeammateList(); break;
         case 213:
-            if (e6 == 1) e4 = -e4;
-            if (e5 == 0) instruct_2(e3, e4);
-            else instruct_32(e3, e4);
+            if (e6 == 1)
+            {
+                e4 = -e4;
+            }
+            if (e5 == 0)
+            {
+                instruct_2(e3, e4);
+            }
+            else
+            {
+                instruct_32(e3, e4);
+            }
             break;
         case 214: x50[10032] = EnterNumber(-32768, 32767, CENTER_X - 90, CENTER_Y - 90); break;
         case 217:
             x50[0x7000] = 1;
-            if (SpellPicture(e3, e4)) x50[0x7000] = 0;
+            if (SpellPicture(e3, e4))
+            {
+                x50[0x7000] = 0;
+            }
             break;
         case 219: ReArrangeItem(1); break;
         case 223: ShowMap(); break;
         case 228: ShowTeamMate(e3, e4, e5); break;
         case 236:
             x50[0x7000] = 1;
-            if (Lamp(e3, e4, e5, 0)) x50[0x7000] = 0;
+            if (Lamp(e3, e4, e5, 0))
+            {
+                x50[0x7000] = 0;
+            }
             break;
         case 242: RoleEnding(e3, e4, e5); break;
         case 243: MissionList(e3); break;
         case 244: SetMissionState(e3, e4); break;
         case 246:
             x50[0x7000] = 1;
-            if (WoodMan(e3)) x50[0x7000] = 0;
+            if (WoodMan(e3))
+            {
+                x50[0x7000] = 0;
+            }
             break;
         case 247:
             ShowMR = true;
-            if (e3 == 1) ShowMR = false;
+            if (e3 == 1)
+            {
+                ShowMR = false;
+            }
             break;
         case 253: BookList(); break;
         case 254: x50[e3] = GetStarAmount(); break;
@@ -1694,17 +2040,20 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
         }
         break;
     }
-    case 44: // 播放动作动画
+    case 44:    // 播放动作动画
     {
         e2 = e_GetValue(0, e1, e2);
-        if (e2 > 100) e2 = e_GetValue(0, 1, e2);
+        if (e2 > 100)
+        {
+            e2 = e_GetValue(0, 1, e2);
+        }
         e3 = e_GetValue(1, e1, e3);
         e4 = e_GetValue(2, e1, e4);
         PlayActionAnimation(e2, e3);
         PlayMagicAnimation(e2, e4);
         break;
     }
-    case 45: // 显示伤害值
+    case 45:    // 显示伤害值
     {
         e2 = e_GetValue(0, e1, e2);
         switch (e2)
@@ -1718,7 +2067,7 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
         ShowHurtValue(e2);
         break;
     }
-    case 46: // 设置效果
+    case 46:    // 设置效果
     {
         e2 = e_GetValue(0, e1, e2);
         e3 = e_GetValue(1, e1, e3);
@@ -1726,18 +2075,22 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
         e5 = e_GetValue(3, e1, e5);
         e6 = e_GetValue(4, e1, e6);
         for (i1 = e2; i1 < e2 + e4; i1++)
+        {
             for (i2 = e3; i2 < e3 + e5; i2++)
+            {
                 BField[4][i2][i1] = e6;
+            }
+        }
         break;
     }
-    case 47: // 刷新
+    case 47:    // 刷新
         Redraw();
         break;
-    case 48: // 调试输出参数
+    case 48:    // 调试输出参数
         break;
-    case 49: // PE不可用
+    case 49:    // PE不可用
         break;
-    case 50: // 输入名字
+    case 50:    // 输入名字
     {
         e2 = e_GetValue(0, e1, e2);
         e3 = e_GetValue(1, e1, e3);
@@ -1763,28 +2116,32 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
         }
         break;
     }
-    case 51: // 输入数字
+    case 51:    // 输入数字
     {
         x50[e1] = EnterNumber(-32768, 32767, CENTER_X - 90, CENTER_Y - 90, 0);
         break;
     }
-    case 52: // 判断是否有某武功
+    case 52:    // 判断是否有某武功
     {
         e2 = e_GetValue(0, e1, e2);
         e3 = e_GetValue(1, e1, e3);
         e4 = e_GetValue(2, e1, e4);
         x50[0x7000] = 1;
         if (HaveMagic(e2, e3, e4))
+        {
             x50[0x7000] = 0;
+        }
         break;
     }
-    case 53: // 增加属性
+    case 53:    // 增加属性
     {
         e2 = e_GetValue(0, e1, e2);
         e3 = e_GetValue(1, e1, e3);
         e4 = e_GetValue(2, e1, e4);
         if (e3 >= 43 && e3 <= 58)
+        {
             Rrole[e2].Data[e3] = RegionParameter(Rrole[e2].Data[e3] + e4, 0, MaxProList[e3]);
+        }
         if (e3 == 18)
         {
             Rrole[e2].MaxHP = std::min(Rrole[e2].MaxHP + e4, MAX_HP);
@@ -1797,11 +2154,11 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
         }
         break;
     }
-    case 54: // 设置行走贴图
+    case 54:    // 设置行走贴图
         BEGIN_WALKPIC = e_GetValue(0, e1, e2);
         BEGIN_WALKPIC2 = e_GetValue(0, e1, e3);
         break;
-    case 55: // 播放视频
+    case 55:    // 播放视频
     {
         DrawRectangleWithoutFrame(0, 0, CENTER_X * 2, CENTER_Y * 2, 0, 255);
         auto vname = std::format("{}.wmv", e_GetValue(0, e1, e2));
@@ -1813,7 +2170,7 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
         Redraw();
         break;
     }
-    case 60: // 调用Cifa脚本
+    case 60:    // 调用Cifa脚本
     {
         e2 = e_GetValue(0, e1, e2);
         e3 = e_GetValue(1, e1, e3);
@@ -1822,7 +2179,7 @@ int instruct_50e(int code, int e1, int e2, int e3, int e4, int e5, int e6)
         ExecCifaScript(scriptpath, funcname);
         break;
     }
-    } // end switch
+    }    // end switch
 
     return result;
 }
@@ -1834,12 +2191,16 @@ bool HaveMagic(int person, int mnum, int lv)
     for (int i = 0; i < 10; i++)
     {
         if (Rrole[person].Magic[i] == mnum && Rrole[person].MagLevel[i] >= lv)
+        {
             return true;
+        }
     }
     for (int i = 0; i < 4; i++)
     {
         if (Rrole[person].NeiGong[i] == mnum && Rrole[person].NGLevel[i] >= lv)
+        {
             return true;
+        }
     }
     return false;
 }
@@ -1850,25 +2211,40 @@ int HaveMagicAmount(int rnum, int NeiGong)
     if (NeiGong == 0)
     {
         for (int i = 0; i < 10; i++)
-            if (Rrole[rnum].Magic[i] > 0) result++;
+        {
+            if (Rrole[rnum].Magic[i] > 0)
+            {
+                result++;
+            }
+        }
     }
     else
     {
         for (int i = 0; i < 4; i++)
-            if (Rrole[rnum].NeiGong[i] > 0) result++;
+        {
+            if (Rrole[rnum].NeiGong[i] > 0)
+            {
+                result++;
+            }
+        }
     }
     return result;
 }
 
 int GetMagicLevel(int person, int mnum)
 {
-    if (mnum <= 0) return 0;
+    if (mnum <= 0)
+    {
+        return 0;
+    }
     if (Rmagic[mnum].HurtType == 3)
     {
         for (int i = 0; i < 4; i++)
         {
             if (Rrole[person].NeiGong[i] == mnum)
+            {
                 return Rrole[person].NGLevel[i] / 100 + 1;
+            }
         }
     }
     else
@@ -1876,7 +2252,9 @@ int GetMagicLevel(int person, int mnum)
         for (int i = 0; i < 10; i++)
         {
             if (Rrole[person].Magic[i] == mnum)
+            {
                 return Rrole[person].MagLevel[i] / 100 + 1;
+            }
         }
     }
     return 0;
@@ -1889,10 +2267,14 @@ void StudyMagic(int rnum, int magicnum, int newmagicnum, int level, int dismode)
         if (Rrole[rnum].Magic[i] == magicnum || Rrole[rnum].Magic[i] == newmagicnum)
         {
             if (level != -2)
+            {
                 Rrole[rnum].MagLevel[i] += level * 100;
+            }
             Rrole[rnum].Magic[i] = newmagicnum;
             if (Rrole[rnum].MagLevel[i] > 999)
+            {
                 Rrole[rnum].MagLevel[i] = 999;
+            }
             break;
         }
     }
@@ -1928,21 +2310,25 @@ void DivideName(const std::string& fullname, std::string& surname, std::string& 
     {
         // 复姓列表
         static const char* surname2[] = {
-            "歐陽","太史","端木","上官","司馬","東方","獨孤","南宮","萬俟","聞人",
-            "夏侯","諸葛","尉遲","公羊","赫連","澹台","皇甫","宗政","濮陽","公冶",
-            "太叔","申屠","公孫","慕容","仲孫","鍾離","長孫","宇文","司徒","鮮於",
-            "司空","閭丘","子車","亓官","司寇","巫馬","公西","顓孫","壤駟","公良",
-            "漆雕","樂正","宰父","穀梁","拓跋","夾穀","軒轅","令狐","段幹","百裏",
-            "呼延","東郭","南門","羊舌","微生","公戶","公玉","公儀","梁丘","公仲",
-            "公上","公門","公山","公堅","左丘","公伯","西門","公祖","第五","公乘",
-            "貫丘","公皙","南榮","東裏","東宮","仲長","子書","子桑","即墨","達奚",
-            "褚師","第二"
+            "歐陽", "太史", "端木", "上官", "司馬", "東方", "獨孤", "南宮", "萬俟", "聞人",
+            "夏侯", "諸葛", "尉遲", "公羊", "赫連", "澹台", "皇甫", "宗政", "濮陽", "公冶",
+            "太叔", "申屠", "公孫", "慕容", "仲孫", "鍾離", "長孫", "宇文", "司徒", "鮮於",
+            "司空", "閭丘", "子車", "亓官", "司寇", "巫馬", "公西", "顓孫", "壤駟", "公良",
+            "漆雕", "樂正", "宰父", "穀梁", "拓跋", "夾穀", "軒轅", "令狐", "段幹", "百裏",
+            "呼延", "東郭", "南門", "羊舌", "微生", "公戶", "公玉", "公儀", "梁丘", "公仲",
+            "公上", "公門", "公山", "公堅", "左丘", "公伯", "西門", "公祖", "第五", "公乘",
+            "貫丘", "公皙", "南榮", "東裏", "東宮", "仲長", "子書", "子桑", "即墨", "達奚",
+            "褚師", "第二"
         };
         std::string prefix = fullname.substr(0, 6);
         bool isDoubleSurname = false;
         for (auto& s : surname2)
         {
-            if (prefix == s) { isDoubleSurname = true; break; }
+            if (prefix == s)
+            {
+                isDoubleSurname = true;
+                break;
+            }
         }
         if (isDoubleSurname)
         {
@@ -2017,9 +2403,22 @@ void NewTalk(int headnum, int talknum, int namenum, int place, int showhead, int
     int Name_Y = Frame_Y + 7;
     int Head_X = 30, Head_Y = CENTER_Y * 2 - 200;
 
-    if (place > 2) place = 5 - place;
-    if (place == 0) { Head_X = 30; Head_Y = CENTER_Y * 2 - 200; }
-    else if (place == 1) { Head_X = CENTER_X * 2 - 200; Head_Y = CENTER_Y * 2 - 200; Talk_X = Frame_X; Name_X = Talk_X; }
+    if (place > 2)
+    {
+        place = 5 - place;
+    }
+    if (place == 0)
+    {
+        Head_X = 30;
+        Head_Y = CENTER_Y * 2 - 200;
+    }
+    else if (place == 1)
+    {
+        Head_X = CENTER_X * 2 - 200;
+        Head_Y = CENTER_Y * 2 - 200;
+        Talk_X = Frame_X;
+        Name_X = Talk_X;
+    }
     else if (place == 2) { Talk_X = Frame_X + 70; }
 
     // 颜色映射
@@ -2044,17 +2443,23 @@ void NewTalk(int headnum, int talknum, int namenum, int place, int showhead, int
             std::vector<uint8_t> talk;
             ReadTalk(talknum, talk);
             if (talk.size() > 1)
+            {
                 TalkStr = (char*)talk.data();
+            }
         }
         else
         {
             int idx = -talknum;
             if (idx >= 0 && idx < 0x10000)
+            {
                 TalkStr = (char*)&x50[idx];
+            }
         }
     }
     else
+    {
         TalkStr = content;
+    }
     TalkStr = " " + TalkStr;
 
     // 读取名字
@@ -2064,7 +2469,10 @@ void NewTalk(int headnum, int talknum, int namenum, int place, int showhead, int
         if (namenum == -2)
         {
             int HeadNumR = headnum;
-            if (headnum >= 412 && headnum <= 429) HeadNumR = 0;
+            if (headnum >= 412 && headnum <= 429)
+            {
+                HeadNumR = 0;
+            }
             for (int i = 0; i < 1002; i++)
             {
                 if ((Rrole[i].HeadNum == HeadNumR) || (i == 0 && HeadNumR == 0))
@@ -2079,7 +2487,9 @@ void NewTalk(int headnum, int talknum, int namenum, int place, int showhead, int
             std::vector<uint8_t> name;
             ReadTalk(namenum, name);
             if (name.size() > 1)
+            {
                 NameStr = (char*)name.data();
+            }
         }
         else if (namenum == 0)
         {
@@ -2087,7 +2497,9 @@ void NewTalk(int headnum, int talknum, int namenum, int place, int showhead, int
         }
     }
     else
+    {
         NameStr = disname;
+    }
 
     // 替换对话中的姓名
     std::string fullname = Rrole[0].Name;
@@ -2109,9 +2521,13 @@ void NewTalk(int headnum, int talknum, int namenum, int place, int showhead, int
         LoadFreshScreen();
         DrawRectangleWithoutFrame(0, Frame_Y, CENTER_X * 2, 170, 0, 153);
         if (showhead == 0 && headnum >= 0)
+        {
             DrawHeadPic(headnum, Head_X, Head_Y);
+        }
         if (!NameStr.empty() || showhead != 0)
+        {
             DrawShadowText(NameStr.c_str(), Name_X, Name_Y, ColColor(5), ColColor(7));
+        }
         UpdateAllScreen();
 
         int ix = 0, iy = 0;
@@ -2119,21 +2535,21 @@ void NewTalk(int headnum, int talknum, int namenum, int place, int showhead, int
         while (SDL_PollEvent(&event) || true)
         {
             CheckBasicEvent();
-            if ((event.type == SDL_EVENT_KEY_UP && event.key.key == SDLK_ESCAPE) ||
-                (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_RIGHT))
+            if ((event.type == SDL_EVENT_KEY_UP && event.key.key == SDLK_ESCAPE) || (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_RIGHT))
             {
                 skipSync = true;
                 SkipTalk = 1;
                 break;
             }
-            if ((event.type == SDL_EVENT_KEY_UP && (event.key.key == SDLK_RETURN || event.key.key == SDLK_SPACE)) ||
-                (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_LEFT))
+            if ((event.type == SDL_EVENT_KEY_UP && (event.key.key == SDLK_RETURN || event.key.key == SDLK_SPACE)) || (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_LEFT))
             {
                 skipSync = true;
                 SkipTalk = 0;
             }
             if (!(ix < Talk_W && iy < Talk_H && I < len))
+            {
                 break;
+            }
 
             if (TalkStr.compare(I, WaitAnyKeyCode.size(), WaitAnyKeyCode) == 0)
             {
@@ -2154,7 +2570,14 @@ void NewTalk(int headnum, int talknum, int namenum, int place, int showhead, int
                 iy++;
                 ix = 0;
                 I += (int)NextLineCode.size();
-                if (iy >= Talk_H) { if (I < len) WaitAnyKey(); break; }
+                if (iy >= Talk_H)
+                {
+                    if (I < len)
+                    {
+                        WaitAnyKey();
+                    }
+                    break;
+                }
                 continue;
             }
 
@@ -2197,11 +2620,16 @@ void NewTalk(int headnum, int talknum, int namenum, int place, int showhead, int
             {
                 int charlen = utf8follow(TalkStr[I]);
                 if (charlen <= 0)
+                {
                     charlen = 1;
+                }
                 std::string tempstr = TalkStr.substr(I, charlen);
                 int xtemp = Talk_X + ColSpacing * ix;
                 uint8_t ch = (uint8_t)TalkStr[I];
-                if (ch < 0x80) xtemp += 5;
+                if (ch < 0x80)
+                {
+                    xtemp += 5;
+                }
                 DrawShadowText(tempstr.c_str(), xtemp, Talk_Y + RowSpacing * iy, DrawForeCol, DrawBackCol);
                 I += charlen;
             }
@@ -2223,7 +2651,10 @@ void NewTalk(int headnum, int talknum, int namenum, int place, int showhead, int
                         if (SkipTalk == 0)
                         {
                             WaitAnyKey();
-                            if (skipSync) WaitAnyKey();
+                            if (skipSync)
+                            {
+                                WaitAnyKey();
+                            }
                             skipSync = false;
                         }
                     }
@@ -2231,14 +2662,20 @@ void NewTalk(int headnum, int talknum, int namenum, int place, int showhead, int
                 }
             }
         }
-        if (I >= len) break;
+        if (I >= len)
+        {
+            break;
+        }
     }
     freshScreen.Release();
     UpdateAllScreen();
     if (SkipTalk == 0)
     {
         WaitAnyKey();
-        if (skipSync) WaitAnyKey();
+        if (skipSync)
+        {
+            WaitAnyKey();
+        }
     }
 }
 
@@ -2259,9 +2696,13 @@ int GetStarState(int position)
     }
     position += 30;
     if (position % 2 == 0)
+    {
         return Rrole[n].Data[position / 2] & 0xFF;
+    }
     else
+    {
         return Rrole[n].Data[position / 2] >> 8;
+    }
 }
 
 void SetStarState(int position, int state)
@@ -2274,9 +2715,13 @@ void SetStarState(int position, int state)
     }
     position += 30;
     if (position % 2 == 0)
+    {
         Rrole[n].Data[position / 2] = (Rrole[n].Data[position / 2] & 0xFF00) | state;
+    }
     else
+    {
         Rrole[n].Data[position / 2] = (Rrole[n].Data[position / 2] & 0xFF) | (state << 8);
+    }
 }
 
 static const int StarToRoleMap[108] = {
@@ -2291,7 +2736,10 @@ static const int StarToRoleMap[108] = {
 
 int StarToRole(int Starnum)
 {
-    if (Starnum < 0 || Starnum > 107) return 0;
+    if (Starnum < 0 || Starnum > 107)
+    {
+        return 0;
+    }
     return StarToRoleMap[Starnum];
 }
 
@@ -2301,8 +2749,17 @@ void TeammateList()
     // 队伍满则退出
     bool full = true;
     for (int i = 0; i < 6; i++)
-        if (TeamList[i] < 0) { full = false; break; }
-    if (full) return;
+    {
+        if (TeamList[i] < 0)
+        {
+            full = false;
+            break;
+        }
+    }
+    if (full)
+    {
+        return;
+    }
 
     while (true)
     {
@@ -2311,8 +2768,17 @@ void TeammateList()
         std::vector<int> mateList;
         full = true;
         for (int i = 0; i < 6; i++)
-            if (TeamList[i] < 0) { full = false; break; }
-        if (full) break;
+        {
+            if (TeamList[i] < 0)
+            {
+                full = false;
+                break;
+            }
+        }
+        if (full)
+        {
+            break;
+        }
 
         for (int i = 0; i < 108; i++)
         {
@@ -2329,17 +2795,26 @@ void TeammateList()
         {
             int menu;
             if (n > 20)
+            {
                 menu = CommonScrollMenu(220, 15, 200, n - 1, 20, menuStr);
+            }
             else
+            {
                 menu = CommonScrollMenu(220, 15, 200, n - 1, n, menuStr);
-            if (menu == -1) break;
+            }
+            if (menu == -1)
+            {
+                break;
+            }
             x50[0x7100] = mateList[menu];
             CallEvent(230);
             Redraw();
             UpdateAllScreen();
         }
         else
+        {
             break;
+        }
     }
 }
 
@@ -2368,9 +2843,13 @@ void NewTeammateList()
             int n = i - (i / Show) * Show;
             std::string temp;
             if (i == CurrentStar && menuid == 0)
+            {
                 temp = ">";
+            }
             else
+            {
                 temp = " ";
+            }
             temp += std::string(Star[i]) + " ";
             StateList[n] = GetStarState(i);
             if (StateList[n] > 0)
@@ -2379,12 +2858,17 @@ void NewTeammateList()
                 if (StateList[n] != 2)
                 {
                     int pad = 16 - DrawLength(temp.c_str());
-                    if (pad > 0) temp += std::string(pad, ' ');
+                    if (pad > 0)
+                    {
+                        temp += std::string(pad, ' ');
+                    }
                     temp += std::format("{}", Rrole[StarToRole(i)].Level);
                 }
             }
             else
+            {
                 temp += "-- -- --";
+            }
             StarMenu[n] = temp;
         }
 
@@ -2392,18 +2876,27 @@ void NewTeammateList()
         {
             std::string temp;
             if (menuid == 1 && CurrentTeam == i)
+            {
                 temp = " >";
+            }
             else
+            {
                 temp = "  ";
+            }
             if (TeamList[i] != -1)
             {
                 temp += Rrole[TeamList[i]].Name;
                 int pad = 12 - DrawLength(temp.c_str());
-                if (pad > 0) temp += std::string(pad, ' ');
+                if (pad > 0)
+                {
+                    temp += std::string(pad, ' ');
+                }
                 temp += std::format("{}", Rrole[TeamList[i]].Level);
             }
             else
+            {
                 temp += "  --------";
+            }
             TeamMenu[i] = temp;
         }
 
@@ -2428,7 +2921,9 @@ void NewTeammateList()
                     DrawShadowText(StarMenu[i].c_str(), xStar + 3, yStar + 3 + h * i, 0xE02020, 0xA04040);
                 }
                 else
+                {
                     DrawShadowText(StarMenu[i].c_str(), xStar + 3, yStar + 3 + h * i, 0, 0x202020);
+                }
             }
 
             DrawTextFrame(xTeam - 16, yTeam, 16);
@@ -2478,37 +2973,68 @@ void NewTeammateList()
                 if (event.key.key == SDLK_PAGEDOWN)
                 {
                     if (menuid == 0 && CurrentStar < 108 - Show)
+                    {
                         CurrentStar += Show;
+                    }
                 }
                 if (event.key.key == SDLK_PAGEUP)
                 {
                     if (menuid == 0 && CurrentStar > Show - 1)
+                    {
                         CurrentStar -= Show;
+                    }
                 }
                 if (event.key.key == SDLK_DOWN)
                 {
-                    if (menuid == 0) { if (CurrentStar < 107) CurrentStar++; }
-                    else { if (CurrentTeam < 5) CurrentTeam++; }
+                    if (menuid == 0)
+                    {
+                        if (CurrentStar < 107)
+                        {
+                            CurrentStar++;
+                        }
+                    }
+                    else
+                    {
+                        if (CurrentTeam < 5)
+                        {
+                            CurrentTeam++;
+                        }
+                    }
                 }
                 if (event.key.key == SDLK_UP)
                 {
-                    if (menuid == 0) { if (CurrentStar > 0) CurrentStar--; }
-                    else { if (CurrentTeam > 1) CurrentTeam--; }
+                    if (menuid == 0)
+                    {
+                        if (CurrentStar > 0)
+                        {
+                            CurrentStar--;
+                        }
+                    }
+                    else
+                    {
+                        if (CurrentTeam > 1)
+                        {
+                            CurrentTeam--;
+                        }
+                    }
                 }
             }
             if (event.type == SDL_EVENT_KEY_UP)
             {
                 if (event.key.key == SDLK_LEFT)
                 {
-                    menuid = 0; refresh = true;
+                    menuid = 0;
+                    refresh = true;
                 }
                 if (event.key.key == SDLK_RIGHT)
                 {
-                    menuid = 1; refresh = true;
+                    menuid = 1;
+                    refresh = true;
                 }
                 if (event.key.key == SDLK_ESCAPE)
                 {
-                    escape = true; Redraw();
+                    escape = true;
+                    Redraw();
                 }
                 if (event.key.key == SDLK_RETURN || event.key.key == SDLK_SPACE)
                 {
@@ -2539,7 +3065,8 @@ void NewTeammateList()
             {
                 if (event.button.button == SDL_BUTTON_RIGHT && Where <= 2)
                 {
-                    escape = true; Redraw();
+                    escape = true;
+                    Redraw();
                 }
                 if (event.button.button == SDL_BUTTON_LEFT)
                 {
@@ -2571,13 +3098,37 @@ void NewTeammateList()
             {
                 if (event.wheel.y < 0)
                 {
-                    if (menuid == 0) { if (CurrentStar < 107) CurrentStar++; }
-                    else { if (CurrentTeam < 5) CurrentTeam++; }
+                    if (menuid == 0)
+                    {
+                        if (CurrentStar < 107)
+                        {
+                            CurrentStar++;
+                        }
+                    }
+                    else
+                    {
+                        if (CurrentTeam < 5)
+                        {
+                            CurrentTeam++;
+                        }
+                    }
                 }
                 if (event.wheel.y > 0)
                 {
-                    if (menuid == 0) { if (CurrentStar > 0) CurrentStar--; }
-                    else { if (CurrentTeam > 1) CurrentTeam--; }
+                    if (menuid == 0)
+                    {
+                        if (CurrentStar > 0)
+                        {
+                            CurrentStar--;
+                        }
+                    }
+                    else
+                    {
+                        if (CurrentTeam > 1)
+                        {
+                            CurrentTeam--;
+                        }
+                    }
                 }
             }
             if (event.type == SDL_EVENT_MOUSE_MOTION)
@@ -2587,16 +3138,28 @@ void NewTeammateList()
                 {
                     menuid = 0;
                     int menu = (y1 - yStar - 2) / h;
-                    if (menu > Show - 1) menu = Show - 1;
-                    if (menu < 0) menu = 0;
+                    if (menu > Show - 1)
+                    {
+                        menu = Show - 1;
+                    }
+                    if (menu < 0)
+                    {
+                        menu = 0;
+                    }
                     CurrentStar = menu + CurrentStar / Show * Show;
                 }
                 if (MouseInRegion(xTeam, yTeam, 200, 5 * h + 32, x1, y1))
                 {
                     menuid = 1;
                     int menu = (y1 - yTeam - 40) / h + 1;
-                    if (menu > 5) menu = 5;
-                    if (menu < 0) menu = 0;
+                    if (menu > 5)
+                    {
+                        menu = 5;
+                    }
+                    if (menu < 0)
+                    {
+                        menu = 0;
+                    }
                     CurrentTeam = menu;
                 }
             }
@@ -2611,14 +3174,19 @@ void NewTeammateList()
 
 void ShowTeamMate(int position, int headnum, int Count)
 {
-    if (Count == 0) Count = 1;
+    if (Count == 0)
+    {
+        Count = 1;
+    }
     int hx = 263 - Count * 29;
     int hy = 55;
     DrawRectangleWithoutFrame(0, 40, CENTER_X * 2, 230, 0, 153);
 
     hx = CENTER_X - 85;
     for (int i = 1; i <= Count; i++)
+    {
         DrawHeadPic(headnum, hx, hy + 8);
+    }
 
     std::string str = std::string(Star[position]) + " " + RoleName[position] + " 成為夥伴";
     int l = DrawLength(str.c_str());
@@ -2640,7 +3208,10 @@ void ShowStarList()
         99, 100, 101, 98, 103, 87, 86, 107, 106, 431, 114, 432
     };
     int head[108];
-    for (int i = 0; i < 108; i++) head[i] = StarHeadMap[i];
+    for (int i = 0; i < 108; i++)
+    {
+        head[i] = StarHeadMap[i];
+    }
     head[0] = Rrole[0].HeadNum;
 
     std::string menuString[108];
@@ -2648,7 +3219,9 @@ void ShowStarList()
     {
         menuString[i] = Star[i];
         if (GetStarState(i) != 0)
+        {
             menuString[i] += "  " + std::string(RoleName[i]);
+        }
     }
 
     int x = CENTER_X - 384 + 84;
@@ -2663,7 +3236,10 @@ void ShowStarList()
     auto ShowCommonScrollMenu_starlist = [&](int headn)
     {
         int ms = maxshow;
-        if (max + 1 < ms) ms = max + 1;
+        if (max + 1 < ms)
+        {
+            ms = max + 1;
+        }
         Redraw();
         TransBlackScreen();
 
@@ -2692,7 +3268,9 @@ void ShowStarList()
             DrawShadowText(str2.c_str(), CENTER_X - 384 + 484 - 10 * (len / 2), CENTER_Y - 240 + 220, ColColor(0x21), ColColor(0x23));
 
             for (int i = 0; i < Count; i++)
+            {
                 DrawHeadPic(headn + i, hx + 57 * (i + 1), hy - 10);
+            }
 
             // 简介
             std::vector<uint8_t> talkarray;
@@ -2702,7 +3280,12 @@ void ShowStarList()
                 std::string str1 = " " + std::string((char*)talkarray.data());
                 // 将 '*' 替换为 '\0'
                 for (size_t j = 0; j < str1.size(); j++)
-                    if (str1[j] == 0x2A) str1[j] = 0;
+                {
+                    if (str1[j] == 0x2A)
+                    {
+                        str1[j] = 0;
+                    }
+                }
 
                 int idx = 0;
                 int r1 = 0, c1 = 0;
@@ -2713,7 +3296,11 @@ void ShowStarList()
                     std::string pword = str1.substr(idx, lenutf8);
                     DrawShadowText(pword.c_str(), CENTER_X - 320 + 250 + 20 * c1, CENTER_Y - 240 + 270 + 23 * r1, ColColor(5), ColColor(7));
                     c1++;
-                    if (c1 == 18) { c1 = 0; r1++; }
+                    if (c1 == 18)
+                    {
+                        c1 = 0;
+                        r1++;
+                    }
                     idx += lenutf8;
                 }
             }
@@ -2731,29 +3318,61 @@ void ShowStarList()
             if (event.key.key == SDLK_DOWN)
             {
                 menu++;
-                if (menu - menutop >= maxshow) menutop++;
-                if (menu > max) { menu = 0; menutop = 0; }
+                if (menu - menutop >= maxshow)
+                {
+                    menutop++;
+                }
+                if (menu > max)
+                {
+                    menu = 0;
+                    menutop = 0;
+                }
                 ShowCommonScrollMenu_starlist(head[menu]);
             }
             if (event.key.key == SDLK_UP)
             {
                 menu--;
-                if (menu <= menutop) menutop = menu;
-                if (menu < 0) { menu = max; menutop = menu - maxshow + 1; if (menutop < 0) menutop = 0; }
+                if (menu <= menutop)
+                {
+                    menutop = menu;
+                }
+                if (menu < 0)
+                {
+                    menu = max;
+                    menutop = menu - maxshow + 1;
+                    if (menutop < 0)
+                    {
+                        menutop = 0;
+                    }
+                }
                 ShowCommonScrollMenu_starlist(head[menu]);
             }
             if (event.key.key == SDLK_PAGEDOWN)
             {
-                menu += maxshow; menutop += maxshow;
-                if (menu > max) menu = max;
-                if (menutop > max - maxshow + 1) menutop = max - maxshow + 1;
+                menu += maxshow;
+                menutop += maxshow;
+                if (menu > max)
+                {
+                    menu = max;
+                }
+                if (menutop > max - maxshow + 1)
+                {
+                    menutop = max - maxshow + 1;
+                }
                 ShowCommonScrollMenu_starlist(head[menu]);
             }
             if (event.key.key == SDLK_PAGEUP)
             {
-                menu -= maxshow; menutop -= maxshow;
-                if (menu < 0) menu = 0;
-                if (menutop < 0) menutop = 0;
+                menu -= maxshow;
+                menutop -= maxshow;
+                if (menu < 0)
+                {
+                    menu = 0;
+                }
+                if (menutop < 0)
+                {
+                    menutop = 0;
+                }
                 ShowCommonScrollMenu_starlist(head[menu]);
             }
         }
@@ -2761,30 +3380,48 @@ void ShowStarList()
         {
             if (event.key.key == SDLK_ESCAPE && Where <= 2)
             {
-                Redraw(); UpdateAllScreen(); break;
+                Redraw();
+                UpdateAllScreen();
+                break;
             }
         }
         if (event.type == SDL_EVENT_MOUSE_BUTTON_UP)
         {
             if (event.button.button == SDL_BUTTON_RIGHT && Where <= 2)
             {
-                Redraw(); UpdateAllScreen(); break;
+                Redraw();
+                UpdateAllScreen();
+                break;
             }
         }
         if (event.type == SDL_EVENT_MOUSE_WHEEL)
         {
             if (event.wheel.y < 0)
             {
-                menu++; menutop++;
-                if (menu > max) menu = 107;
-                if (menutop > 108 - maxshow) menutop = 108 - maxshow;
+                menu++;
+                menutop++;
+                if (menu > max)
+                {
+                    menu = 107;
+                }
+                if (menutop > 108 - maxshow)
+                {
+                    menutop = 108 - maxshow;
+                }
                 ShowCommonScrollMenu_starlist(head[menu]);
             }
             if (event.wheel.y > 0)
             {
-                menu--; menutop--;
-                if (menu < 0) menu = 0;
-                if (menutop < 0) menutop = 0;
+                menu--;
+                menutop--;
+                if (menu < 0)
+                {
+                    menu = 0;
+                }
+                if (menutop < 0)
+                {
+                    menutop = 0;
+                }
                 ShowCommonScrollMenu_starlist(head[menu]);
             }
         }
@@ -2795,10 +3432,18 @@ void ShowStarList()
             {
                 int menup = menu;
                 menu = (y1 - y - 2) / h + menutop;
-                if (menu > max) menu = max;
-                if (menu < 0) menu = 0;
+                if (menu > max)
+                {
+                    menu = max;
+                }
+                if (menu < 0)
+                {
+                    menu = 0;
+                }
                 if (menup != menu)
+                {
                     ShowCommonScrollMenu_starlist(head[menu]);
+                }
             }
         }
     }
@@ -2813,9 +3458,13 @@ int GetMissionState(int position)
     int n = 650 + position / 162;
     int p = position / 2 + 18;
     if (position % 2 == 0)
+    {
         return Rrole[n].Data[p] & 0xFF;
+    }
     else
+    {
         return (Rrole[n].Data[p] >> 8) & 0xFF;
+    }
 }
 
 void SetMissionState(int position, int state)
@@ -2823,9 +3472,13 @@ void SetMissionState(int position, int state)
     int n = 650 + position / 162;
     int p = position / 2 + 18;
     if (position % 2 == 0)
+    {
         Rrole[n].Data[p] = (Rrole[n].Data[p] & 0xFF00) | state;
+    }
     else
+    {
         Rrole[n].Data[p] = (Rrole[n].Data[p] & 0xFF) | (state << 8);
+    }
 }
 
 void MissionList(int mode)
@@ -2833,9 +3486,9 @@ void MissionList(int mode)
     int n = 0;
     std::vector<std::string> menuStr(MISSION_AMOUNT);
     const char* missiontip[3] = {
-        "未開啟", // 未開啟
-        "未完成", // 未完成
-        "已完成"  // 已完成
+        "未開啟",    // 未開啟
+        "未完成",    // 未完成
+        "已完成"     // 已完成
     };
     for (int i = 0; i < MISSION_AMOUNT; i++)
     {
@@ -2859,7 +3512,7 @@ void MissionList(int mode)
     }
     else
     {
-        std::vector<std::string> ms = {"沒有符合的任務"}; // 沒有符合的任務
+        std::vector<std::string> ms = { "沒有符合的任務" };    // 沒有符合的任務
         CommonScrollMenu(150, 30, 500, 0, 15, ms);
     }
 }
@@ -2877,14 +3530,58 @@ int Digging(int beginPic, int goal, int shovel, int restrict_val)
     int boompic = moneypic + 2;
     int result = 0;
     int Surface[81], outcome[81];
-    for (int i = 0; i < 81; i++) { Surface[i] = blankpic; outcome[i] = holepic; }
+    for (int i = 0; i < 81; i++)
+    {
+        Surface[i] = blankpic;
+        outcome[i] = holepic;
+    }
     // 放置10个金子
     int cnt = 0;
-    while (cnt < 10) { int n = rand() % 81; if (outcome[n] == holepic) { outcome[n] = goldpic; cnt++; } }
+    while (cnt < 10)
+    {
+        int n = rand() % 81;
+        if (outcome[n] == holepic)
+        {
+            outcome[n] = goldpic;
+            cnt++;
+        }
+    }
     cnt = 0;
-    while (cnt < 10) { int n = rand() % 81; if (outcome[n] == holepic) { outcome[n] = boompic; cnt++; } }
+    while (cnt < 10)
+    {
+        int n = rand() % 81;
+        if (outcome[n] == holepic)
+        {
+            outcome[n] = boompic;
+            cnt++;
+        }
+    }
     cnt = 0;
-    while (cnt < 10) { int n = rand() % 81; if (outcome[n] == holepic) { outcome[n] = moneypic; cnt++; } }
+    while (cnt < 10)
+    {
+        int n = rand() % 81;
+        if (outcome[n] == holepic)
+        {
+            outcome[n] = moneypic;
+            cnt++;
+        }
+    }
+
+    if (Headless)
+    {
+        std::printf("KYS_DIGGING {\"goal\":%d,\"gold\":[", goal);
+        bool first = true;
+        for (int i = 0; i < 81; i++)
+        {
+            if (outcome[i] == goldpic)
+            {
+                std::printf("%s%d", first ? "" : ",", i);
+                first = false;
+            }
+        }
+        std::printf("]}\n");
+        std::fflush(stdout);
+    }
 
     DrawRectangle(x, y, 200, 200, 0, ColColor(0xFF), 102);
     DrawRectangle(x, y - 30, 120, 30, 0, ColColor(0xFF), 102);
@@ -2906,7 +3603,9 @@ int Digging(int beginPic, int goal, int shovel, int restrict_val)
     DrawSPic(goldpic / 2, 55 + x, y - 25);
     DrawShadowText(goalstr, x + 85, y - 25, ColColor(0x21), ColColor(0x23));
     for (int i = 0; i < restrict_val; i++)
+    {
         DrawSPic(shovel / 2, x - 27, y - 29 + (10 - i) * 20);
+    }
     UpdateAllScreen();
 
     while (SDL_WaitEvent(&event))
@@ -2920,17 +3619,44 @@ int Digging(int beginPic, int goal, int shovel, int restrict_val)
                 {
                     Surface[position] = outcome[position];
                     restrict_val--;
-                    if (outcome[position] == boompic) restrict_val--;
-                    else if (outcome[position] == goldpic) result++;
-                    else if (outcome[position] == moneypic) instruct_2(MONEY_ID, 5);
+                    if (outcome[position] == boompic)
+                    {
+                        restrict_val--;
+                    }
+                    else if (outcome[position] == goldpic)
+                    {
+                        result++;
+                    }
+                    else if (outcome[position] == moneypic)
+                    {
+                        instruct_2(MONEY_ID, 5);
+                    }
                 }
             }
-            else if (event.key.key == SDLK_RIGHT) position++;
-            else if (event.key.key == SDLK_LEFT) position--;
-            else if (event.key.key == SDLK_UP) position -= 9;
-            else if (event.key.key == SDLK_DOWN) position += 9;
-            if (position > 80) position -= 81;
-            if (position < 0) position += 81;
+            else if (event.key.key == SDLK_RIGHT)
+            {
+                position++;
+            }
+            else if (event.key.key == SDLK_LEFT)
+            {
+                position--;
+            }
+            else if (event.key.key == SDLK_UP)
+            {
+                position -= 9;
+            }
+            else if (event.key.key == SDLK_DOWN)
+            {
+                position += 9;
+            }
+            if (position > 80)
+            {
+                position -= 81;
+            }
+            if (position < 0)
+            {
+                position += 81;
+            }
         }
         if (event.type == SDL_EVENT_MOUSE_BUTTON_UP)
         {
@@ -2945,9 +3671,18 @@ int Digging(int beginPic, int goal, int shovel, int restrict_val)
                     {
                         Surface[position] = outcome[position];
                         restrict_val--;
-                        if (outcome[position] == boompic) restrict_val--;
-                        else if (outcome[position] == goldpic) result++;
-                        else if (outcome[position] == moneypic) instruct_2(MONEY_ID, 5);
+                        if (outcome[position] == boompic)
+                        {
+                            restrict_val--;
+                        }
+                        else if (outcome[position] == goldpic)
+                        {
+                            result++;
+                        }
+                        else if (outcome[position] == moneypic)
+                        {
+                            instruct_2(MONEY_ID, 5);
+                        }
                     }
                 }
             }
@@ -2960,9 +3695,16 @@ int Digging(int beginPic, int goal, int shovel, int restrict_val)
         DrawSPic(goldpic / 2, 55 + x, y - 25);
         DrawShadowText(goalstr, x + 85, y - 25, ColColor(0x21), ColColor(0x23));
         for (int i = 0; i < restrict_val; i++)
+        {
             DrawSPic(shovel / 2, x - 27, y - 29 + (10 - i) * 20);
+        }
         UpdateAllScreen();
-        if (restrict_val <= 0) { SDL_Delay(2000); WaitAnyKey(); break; }
+        if (restrict_val <= 0)
+        {
+            SDL_Delay(2000);
+            WaitAnyKey();
+            break;
+        }
     }
     return result;
 }
@@ -2990,21 +3732,39 @@ bool Lamp(int c, int beginpic, int whitecount, int chance)
     int total = c * r;
     gamearray.resize(1);
     gamearray[0].resize(total);
-    for (int i = 0; i < total; i++) gamearray[0][i] = beginpic;
+    for (int i = 0; i < total; i++)
+    {
+        gamearray[0][i] = beginpic;
+    }
     for (int i = 0; i < whitecount; i++)
     {
         int t = rand() % total;
-        while (t == beginpic) t = rand() % total;
+        while (t == beginpic)
+        {
+            t = rand() % total;
+        }
         gamearray[0][t] = pic2;
     }
 
     auto toggleLamp = [&](int pos)
     {
         gamearray[0][pos] = (gamearray[0][pos] == beginpic) ? pic2 : beginpic;
-        if (pos % c > 0) gamearray[0][pos - 1] = (gamearray[0][pos - 1] == beginpic) ? pic2 : beginpic;
-        if (pos % c < c - 1) gamearray[0][pos + 1] = (gamearray[0][pos + 1] == beginpic) ? pic2 : beginpic;
-        if (pos / c > 0) gamearray[0][pos - c] = (gamearray[0][pos - c] == beginpic) ? pic2 : beginpic;
-        if (pos / c < r - 1) gamearray[0][pos + c] = (gamearray[0][pos + c] == beginpic) ? pic2 : beginpic;
+        if (pos % c > 0)
+        {
+            gamearray[0][pos - 1] = (gamearray[0][pos - 1] == beginpic) ? pic2 : beginpic;
+        }
+        if (pos % c < c - 1)
+        {
+            gamearray[0][pos + 1] = (gamearray[0][pos + 1] == beginpic) ? pic2 : beginpic;
+        }
+        if (pos / c > 0)
+        {
+            gamearray[0][pos - c] = (gamearray[0][pos - c] == beginpic) ? pic2 : beginpic;
+        }
+        if (pos / c < r - 1)
+        {
+            gamearray[0][pos + c] = (gamearray[0][pos + c] == beginpic) ? pic2 : beginpic;
+        }
     };
 
     auto drawAll = [&]()
@@ -3013,7 +3773,10 @@ bool Lamp(int c, int beginpic, int whitecount, int chance)
         for (int i = 0; i < total; i++)
         {
             DrawSPic(gamearray[0][i], x + (i % c) * 50, y + (i / c) * 50);
-            if (menu == i) DrawSPic(pic3, x + (menu % c) * 50, y + (menu / c) * 50);
+            if (menu == i)
+            {
+                DrawSPic(pic3, x + (menu % c) * 50, y + (menu / c) * 50);
+            }
         }
         UpdateAllScreen();
     };
@@ -3026,34 +3789,77 @@ bool Lamp(int c, int beginpic, int whitecount, int chance)
         if (event.type == SDL_EVENT_MOUSE_MOTION)
         {
             if (MouseInRegion(x, y, 50 * c, 50 * r, x1, y1))
+            {
                 menu = (x1 - x) / 50 + (y1 - y) / 50 * c;
+            }
         }
         if (event.type == SDL_EVENT_MOUSE_BUTTON_UP)
         {
-            if (event.button.button == SDL_BUTTON_RIGHT) { result = false; break; }
+            if (event.button.button == SDL_BUTTON_RIGHT)
+            {
+                result = false;
+                break;
+            }
             if (event.button.button == SDL_BUTTON_LEFT)
             {
                 if (MouseInRegion(x, y, 50 * c, 50 * r, x1, y1))
+                {
                     menu = (x1 - x) / 50 + (y1 - y) / 50 * c;
+                }
                 toggleLamp(menu);
             }
         }
         if (event.type == SDL_EVENT_KEY_UP)
         {
-            if (event.key.key == SDLK_ESCAPE) { result = false; break; }
-            if (event.key.key == SDLK_UP) menu -= c;
-            if (event.key.key == SDLK_DOWN) menu += c;
-            if (event.key.key == SDLK_LEFT) menu--;
-            if (event.key.key == SDLK_RIGHT) menu++;
-            if (menu < 0) menu += total;
-            if (menu > total - 1) menu -= total;
+            if (event.key.key == SDLK_ESCAPE)
+            {
+                result = false;
+                break;
+            }
+            if (event.key.key == SDLK_UP)
+            {
+                menu -= c;
+            }
+            if (event.key.key == SDLK_DOWN)
+            {
+                menu += c;
+            }
+            if (event.key.key == SDLK_LEFT)
+            {
+                menu--;
+            }
+            if (event.key.key == SDLK_RIGHT)
+            {
+                menu++;
+            }
+            if (menu < 0)
+            {
+                menu += total;
+            }
+            if (menu > total - 1)
+            {
+                menu -= total;
+            }
             if (event.key.key == SDLK_RETURN || event.key.key == SDLK_SPACE)
+            {
                 toggleLamp(menu);
+            }
         }
         drawAll();
         result = true;
-        for (int i = 0; i < total; i++) { if (gamearray[0][i] == pic2) { result = false; break; } }
-        if (result) { SDL_Delay(1000); break; }
+        for (int i = 0; i < total; i++)
+        {
+            if (gamearray[0][i] == pic2)
+            {
+                result = false;
+                break;
+            }
+        }
+        if (result)
+        {
+            SDL_Delay(1000);
+            break;
+        }
     }
     gamearray.clear();
     return result;
@@ -3067,18 +3873,31 @@ bool SpellPicture(int num, int chance)
     int x = 120, y = 20, w = 410, h = 440;
     int right = 0;
     int picnum = 4700 + num;
-    if (picnum >= SPicAmount) return false;
+    if (picnum >= SPicAmount)
+    {
+        return false;
+    }
     LoadOnePNGTexture("resource/smap", pSPic, SPNGIndex[picnum]);
     void* pic = SPNGIndex[picnum].Pointers[0];
-    if (!pic) return false;
+    if (!pic)
+    {
+        return false;
+    }
 
-    for (int i = 0; i < 25; i++) gamearray[0][i] = -1;
+    for (int i = 0; i < 25; i++)
+    {
+        gamearray[0][i] = -1;
+    }
     for (int i = 0; i < 25; i++)
     {
         while (true)
         {
             int r = rand() % 25;
-            if (gamearray[0][r] == -1 && i != r) { gamearray[0][r] = i; break; }
+            if (gamearray[0][r] == -1 && i != r)
+            {
+                gamearray[0][r] = i;
+                break;
+            }
         }
     }
 
@@ -3087,7 +3906,9 @@ bool SpellPicture(int num, int chance)
     // 先显示正确图 2 秒
     DrawRectangle(x - 5, y - 5, w, h, 0, ColColor(255), 128);
     for (int i = 0; i < 25; i++)
+    {
         DrawPartPic(pic, ((24 - i) % 5) * 80, ((24 - i) / 5) * 80, 80, 80, (i % 5) * 80 + x, (i / 5) * 80 + y + 30);
+    }
     UpdateAllScreen();
     SDL_Delay(2000);
 
@@ -3097,11 +3918,17 @@ bool SpellPicture(int num, int chance)
         LoadFreshScreen();
         DrawRectangle(x - 5, y - 5, w, h, 0, ColColor(255), 128);
         for (int i = 0; i < 25; i++)
+        {
             DrawPartPic(pic, ((24 - gamearray[0][i]) % 5) * 80, ((24 - gamearray[0][i]) / 5) * 80, 80, 80, (i % 5) * 80 + x, (i / 5) * 80 + y + 30);
+        }
         if (menu2 > -1)
+        {
             DrawRectangle((menu2 % 5) * 80 + x, (menu2 / 5) * 80 + y + 30, 80, 80, 0, ColColor(0x64), 255);
+        }
         if (menu > -1)
+        {
             DrawRectangle((menu % 5) * 80 + x, (menu / 5) * 80 + y + 30, 80, 80, 0, ColColor(0xFF), 255);
+        }
         auto wordStr = std::format("機會{}", chance);
         auto word1Str = std::format("命中{}", right);
         DrawShadowText(wordStr, x + 25, y + 5, ColColor(5), ColColor(7));
@@ -3119,19 +3946,52 @@ bool SpellPicture(int num, int chance)
             int menu1 = menu;
             if (event.key.key == SDLK_ESCAPE)
             {
-                if (menu2 > -1) menu2 = -1;
-                else { result = false; break; }
+                if (menu2 > -1)
+                {
+                    menu2 = -1;
+                }
+                else
+                {
+                    result = false;
+                    break;
+                }
             }
-            if (event.key.key == SDLK_UP) menu -= 5;
-            if (event.key.key == SDLK_DOWN) menu += 5;
-            if (event.key.key == SDLK_LEFT) menu--;
-            if (event.key.key == SDLK_RIGHT) menu++;
-            if (menu > 24) menu -= 25;
-            if (menu < 0) menu += 25;
+            if (event.key.key == SDLK_UP)
+            {
+                menu -= 5;
+            }
+            if (event.key.key == SDLK_DOWN)
+            {
+                menu += 5;
+            }
+            if (event.key.key == SDLK_LEFT)
+            {
+                menu--;
+            }
+            if (event.key.key == SDLK_RIGHT)
+            {
+                menu++;
+            }
+            if (menu > 24)
+            {
+                menu -= 25;
+            }
+            if (menu < 0)
+            {
+                menu += 25;
+            }
             if (event.key.key == SDLK_RETURN || event.key.key == SDLK_SPACE)
             {
-                if (menu2 > -1) { ExchangePic(menu, menu2); menu2 = -1; chance--; }
-                else if (menu > -1) menu2 = menu;
+                if (menu2 > -1)
+                {
+                    ExchangePic(menu, menu2);
+                    menu2 = -1;
+                    chance--;
+                }
+                else if (menu > -1)
+                {
+                    menu2 = menu;
+                }
             }
         }
         if (event.type == SDL_EVENT_MOUSE_MOTION)
@@ -3140,28 +4000,60 @@ bool SpellPicture(int num, int chance)
             {
                 int oldm = menu;
                 menu = (xm - x) / 80 + (ym - y - 30) / 80 * 5;
-                if (menu > 24) menu = -1;
+                if (menu > 24)
+                {
+                    menu = -1;
+                }
             }
         }
         if (event.type == SDL_EVENT_MOUSE_BUTTON_UP)
         {
             if (event.button.button == SDL_BUTTON_RIGHT)
             {
-                if (menu2 > -1) menu2 = -1;
-                else { result = false; break; }
+                if (menu2 > -1)
+                {
+                    menu2 = -1;
+                }
+                else
+                {
+                    result = false;
+                    break;
+                }
             }
             if (event.button.button == SDL_BUTTON_LEFT)
             {
-                if (menu2 > -1) { ExchangePic(menu, menu2); menu2 = -1; chance--; }
-                else if (menu > -1) menu2 = menu;
+                if (menu2 > -1)
+                {
+                    ExchangePic(menu, menu2);
+                    menu2 = -1;
+                    chance--;
+                }
+                else if (menu > -1)
+                {
+                    menu2 = menu;
+                }
             }
         }
         right = 0;
-        for (int i = 0; i < 25; i++) { if (gamearray[0][i] == i) right++; }
+        for (int i = 0; i < 25; i++)
+        {
+            if (gamearray[0][i] == i)
+            {
+                right++;
+            }
+        }
         drawPuzzle();
         result = (right == 25);
-        if (result) { SDL_Delay(700); break; }
-        else if (chance == 0) { SDL_Delay(700); break; }
+        if (result)
+        {
+            SDL_Delay(700);
+            break;
+        }
+        else if (chance == 0)
+        {
+            SDL_Delay(700);
+            break;
+        }
     }
     gamearray.clear();
     return result;
@@ -3169,7 +4061,10 @@ bool SpellPicture(int num, int chance)
 
 void ExchangePic(int p1, int p2)
 {
-    if (gamearray.empty() || gamearray[0].empty()) return;
+    if (gamearray.empty() || gamearray[0].empty())
+    {
+        return;
+    }
     std::swap(gamearray[0][p1], gamearray[0][p2]);
 }
 
@@ -3199,8 +4094,14 @@ bool WoodMan(int Chamber)
         for (int i = 0; i < 100; i++)
         {
             int x1 = i / 10, y1 = i % 10;
-            if ((x1 + y1) % 2 == 0) DrawPartPic(WoodPic, 0, 450, 48, 30, x1 * 48 + x, y1 * 30 + y);
-            else DrawPartPic(WoodPic, 48, 450, 48, 30, x1 * 48 + x, y1 * 30 + y);
+            if ((x1 + y1) % 2 == 0)
+            {
+                DrawPartPic(WoodPic, 0, 450, 48, 30, x1 * 48 + x, y1 * 30 + y);
+            }
+            else
+            {
+                DrawPartPic(WoodPic, 48, 450, 48, 30, x1 * 48 + x, y1 * 30 + y);
+            }
         }
         for (int y1 = 0; y1 <= 18; y1++)
         {
@@ -3209,19 +4110,35 @@ bool WoodMan(int Chamber)
                 int idx = x1 * 19 + y1;
                 if (WoodManSta.GameData[idx] == 1)
                 {
-                    if (y1 % 2 == 0) DrawPartPic(WoodPic, 48, 192, 48, 48, (x1 / 2) * 48 + 23 + x, (y1 / 2) * 30 - 18 + y);
-                    if (x1 % 2 == 0) DrawPartPic(WoodPic, 96, 192, 48, 48, (x1 / 2) * 48 + x, (y1 / 2) * 30 - 15 + y);
+                    if (y1 % 2 == 0)
+                    {
+                        DrawPartPic(WoodPic, 48, 192, 48, 48, (x1 / 2) * 48 + 23 + x, (y1 / 2) * 30 - 18 + y);
+                    }
+                    if (x1 % 2 == 0)
+                    {
+                        DrawPartPic(WoodPic, 96, 192, 48, 48, (x1 / 2) * 48 + x, (y1 / 2) * 30 - 15 + y);
+                    }
                 }
                 if ((position / 10) * 2 == x1 && (position % 10) * 2 == y1)
+                {
                     DrawPartPic(WoodPic, 0, 192 + 18, 48, 30, (position / 10) * 48 + x, (position % 10) * 30 + y);
+                }
                 if (WoodManSta.ExitX == x1 && WoodManSta.ExitY == y1)
+                {
                     DrawPartPic(WoodPic, 96, 450, 48, 30, (x1 / 2) * 48 + x, (y1 / 2) * 30 + y);
+                }
                 if (WoodManSta.Exy[0][0] == x1 && WoodManSta.Exy[0][1] == y1)
+                {
                     DrawPartPic(WoodPic, 0, 48 * eface1, 48, 48, (x1 / 2) * 48 + x, (y1 / 2) * 30 - 25 + y);
+                }
                 if (WoodManSta.Exy[1][0] == x1 && WoodManSta.Exy[1][1] == y1)
+                {
                     DrawPartPic(WoodPic, 0, 48 * eface1, 48, 48, (x1 / 2) * 48 + x, (y1 / 2) * 30 - 25 + y);
+                }
                 if (WoodManSta.Rx == x1 && WoodManSta.Ry == y1)
+                {
                     DrawPartPic(WoodPic, 0, 240 + 48 * roleface, 48, 48, (x1 / 2) * 48 + x, (y1 / 2) * 30 - 25 + y);
+                }
             }
         }
         UpdateAllScreen();
@@ -3238,35 +4155,60 @@ bool WoodMan(int Chamber)
                     if (i3 == 0)
                     {
                         if (WoodManSta.Exy[i3][0] < WoodManSta.Rx && WoodManSta.GameData[(WoodManSta.Exy[i3][0] + 1) * 19 + WoodManSta.Exy[i3][1]] == 0)
-                        { eface1 = 3; ShowWoodManWalk(i3, eface1, eface2, roleface); }
+                        {
+                            eface1 = 3;
+                            ShowWoodManWalk(i3, eface1, eface2, roleface);
+                        }
                         else if (WoodManSta.Exy[i3][0] > WoodManSta.Rx && WoodManSta.GameData[(WoodManSta.Exy[i3][0] - 1) * 19 + WoodManSta.Exy[i3][1]] == 0)
-                        { eface1 = 2; ShowWoodManWalk(i3, eface1, eface2, roleface); }
+                        {
+                            eface1 = 2;
+                            ShowWoodManWalk(i3, eface1, eface2, roleface);
+                        }
                         else if (WoodManSta.Exy[i3][1] > WoodManSta.Ry && WoodManSta.GameData[WoodManSta.Exy[i3][0] * 19 + WoodManSta.Exy[i3][1] - 1] == 0)
-                        { eface1 = 1; ShowWoodManWalk(i3, eface1, eface2, roleface); }
+                        {
+                            eface1 = 1;
+                            ShowWoodManWalk(i3, eface1, eface2, roleface);
+                        }
                         else if (WoodManSta.Exy[i3][1] < WoodManSta.Ry && WoodManSta.GameData[WoodManSta.Exy[i3][0] * 19 + WoodManSta.Exy[i3][1] + 1] == 0)
-                        { eface1 = 0; ShowWoodManWalk(i3, eface1, eface2, roleface); }
+                        {
+                            eface1 = 0;
+                            ShowWoodManWalk(i3, eface1, eface2, roleface);
+                        }
                     }
                     else
                     {
                         if (WoodManSta.Exy[i3][1] > WoodManSta.Ry && WoodManSta.GameData[WoodManSta.Exy[i3][0] * 19 + WoodManSta.Exy[i3][1] + 1] == 0)
-                        { eface1 = 1; ShowWoodManWalk(i3, eface1, eface2, roleface); }
+                        {
+                            eface1 = 1;
+                            ShowWoodManWalk(i3, eface1, eface2, roleface);
+                        }
                         else if (WoodManSta.Exy[i3][1] < WoodManSta.Ry && WoodManSta.GameData[WoodManSta.Exy[i3][0] * 19 + WoodManSta.Exy[i3][1] - 1] == 0)
-                        { eface1 = 0; ShowWoodManWalk(i3, eface1, eface2, roleface); }
+                        {
+                            eface1 = 0;
+                            ShowWoodManWalk(i3, eface1, eface2, roleface);
+                        }
                         else if (WoodManSta.Exy[i3][0] < WoodManSta.Rx && WoodManSta.GameData[(WoodManSta.Exy[i3][0] - 1) * 19 + WoodManSta.Exy[i3][1]] == 0)
-                        { eface1 = 3; ShowWoodManWalk(i3, eface1, eface2, roleface); }
+                        {
+                            eface1 = 3;
+                            ShowWoodManWalk(i3, eface1, eface2, roleface);
+                        }
                         else if (WoodManSta.Exy[i3][0] > WoodManSta.Rx && WoodManSta.GameData[(WoodManSta.Exy[i3][0] + 1) * 19 + WoodManSta.Exy[i3][1]] == 0)
-                        { eface1 = 2; ShowWoodManWalk(i3, eface1, eface2, roleface); }
+                        {
+                            eface1 = 2;
+                            ShowWoodManWalk(i3, eface1, eface2, roleface);
+                        }
                     }
                 }
             }
             if (WoodManSta.Exy[i3][0] == WoodManSta.Rx && WoodManSta.Exy[i3][1] == WoodManSta.Ry)
             {
                 SDL_Delay(1000);
-                Redraw(); UpdateAllScreen();
-                return false; // caught
+                Redraw();
+                UpdateAllScreen();
+                return false;    // caught
             }
         }
-        return true; // ok
+        return true;    // ok
     };
 
     drawScene();
@@ -3280,45 +4222,140 @@ bool WoodMan(int Chamber)
         if (event.type == SDL_EVENT_MOUSE_MOTION)
         {
             if (MouseInRegion(x, y, 480, 300, xm, ym))
+            {
                 position = (xm - x) / 48 * 10 + (ym - y) / 30;
+            }
         }
         if (event.type == SDL_EVENT_KEY_UP)
         {
-            if (event.key.key == SDLK_ESCAPE) { result = false; Redraw(); UpdateAllScreen(); break; }
-            x1 = WoodManSta.Rx; y1 = WoodManSta.Ry;
-            if (event.key.key == SDLK_UP) y1 = WoodManSta.Ry - 2;
-            if (event.key.key == SDLK_DOWN) y1 = WoodManSta.Ry + 2;
-            if (event.key.key == SDLK_LEFT) x1 = WoodManSta.Rx - 2;
-            if (event.key.key == SDLK_RIGHT) x1 = WoodManSta.Rx + 2;
-            if (event.key.key == SDLK_RETURN || event.key.key == SDLK_SPACE) { canWalk = true; stay = true; }
-            if (y1 - WoodManSta.Ry == 2 && WoodManSta.GameData[WoodManSta.Rx * 19 + WoodManSta.Ry + 1] == 0) { canWalk = true; roleface = 0; }
-            if (y1 - WoodManSta.Ry == -2 && WoodManSta.GameData[WoodManSta.Rx * 19 + WoodManSta.Ry - 1] == 0) { canWalk = true; roleface = 1; }
-            if (x1 - WoodManSta.Rx == -2 && WoodManSta.GameData[(WoodManSta.Rx - 1) * 19 + WoodManSta.Ry] == 0) { canWalk = true; roleface = 2; }
-            if (x1 - WoodManSta.Rx == 2 && WoodManSta.GameData[(WoodManSta.Rx + 1) * 19 + WoodManSta.Ry] == 0) { canWalk = true; roleface = 3; }
+            if (event.key.key == SDLK_ESCAPE)
+            {
+                result = false;
+                Redraw();
+                UpdateAllScreen();
+                break;
+            }
+            x1 = WoodManSta.Rx;
+            y1 = WoodManSta.Ry;
+            if (event.key.key == SDLK_UP)
+            {
+                y1 = WoodManSta.Ry - 2;
+            }
+            if (event.key.key == SDLK_DOWN)
+            {
+                y1 = WoodManSta.Ry + 2;
+            }
+            if (event.key.key == SDLK_LEFT)
+            {
+                x1 = WoodManSta.Rx - 2;
+            }
+            if (event.key.key == SDLK_RIGHT)
+            {
+                x1 = WoodManSta.Rx + 2;
+            }
+            if (event.key.key == SDLK_RETURN || event.key.key == SDLK_SPACE)
+            {
+                canWalk = true;
+                stay = true;
+            }
+            if (y1 - WoodManSta.Ry == 2 && WoodManSta.GameData[WoodManSta.Rx * 19 + WoodManSta.Ry + 1] == 0)
+            {
+                canWalk = true;
+                roleface = 0;
+            }
+            if (y1 - WoodManSta.Ry == -2 && WoodManSta.GameData[WoodManSta.Rx * 19 + WoodManSta.Ry - 1] == 0)
+            {
+                canWalk = true;
+                roleface = 1;
+            }
+            if (x1 - WoodManSta.Rx == -2 && WoodManSta.GameData[(WoodManSta.Rx - 1) * 19 + WoodManSta.Ry] == 0)
+            {
+                canWalk = true;
+                roleface = 2;
+            }
+            if (x1 - WoodManSta.Rx == 2 && WoodManSta.GameData[(WoodManSta.Rx + 1) * 19 + WoodManSta.Ry] == 0)
+            {
+                canWalk = true;
+                roleface = 3;
+            }
             if (canWalk)
             {
-                if (!stay) ShowManWalk(roleface, eface1, eface2);
+                if (!stay)
+                {
+                    ShowManWalk(roleface, eface1, eface2);
+                }
                 if (WoodManSta.Rx == WoodManSta.ExitX && WoodManSta.Ry == WoodManSta.ExitY)
-                { result = true; SDL_Delay(1000); Redraw(); UpdateAllScreen(); break; }
-                if (!doEnemyMove()) { result = false; return result; }
+                {
+                    result = true;
+                    SDL_Delay(1000);
+                    Redraw();
+                    UpdateAllScreen();
+                    break;
+                }
+                if (!doEnemyMove())
+                {
+                    result = false;
+                    return result;
+                }
             }
         }
         if (event.type == SDL_EVENT_MOUSE_BUTTON_UP)
         {
-            if (event.button.button == SDL_BUTTON_RIGHT) { result = false; Redraw(); UpdateAllScreen(); break; }
-            x1 = (position / 10) * 2; y1 = (position % 10) * 2;
-            canWalk = false; stay = false;
-            if (y1 - WoodManSta.Ry == 2 && WoodManSta.GameData[WoodManSta.Rx * 19 + WoodManSta.Ry + 1] == 0) { canWalk = true; roleface = 0; }
-            if (y1 - WoodManSta.Ry == -2 && WoodManSta.GameData[WoodManSta.Rx * 19 + WoodManSta.Ry - 1] == 0) { canWalk = true; roleface = 1; }
-            if (x1 - WoodManSta.Rx == -2 && WoodManSta.GameData[(WoodManSta.Rx - 1) * 19 + WoodManSta.Ry] == 0) { canWalk = true; roleface = 2; }
-            if (x1 - WoodManSta.Rx == 2 && WoodManSta.GameData[(WoodManSta.Rx + 1) * 19 + WoodManSta.Ry] == 0) { canWalk = true; roleface = 3; }
-            if (x1 == WoodManSta.Rx && y1 == WoodManSta.Ry) { canWalk = true; stay = true; }
+            if (event.button.button == SDL_BUTTON_RIGHT)
+            {
+                result = false;
+                Redraw();
+                UpdateAllScreen();
+                break;
+            }
+            x1 = (position / 10) * 2;
+            y1 = (position % 10) * 2;
+            canWalk = false;
+            stay = false;
+            if (y1 - WoodManSta.Ry == 2 && WoodManSta.GameData[WoodManSta.Rx * 19 + WoodManSta.Ry + 1] == 0)
+            {
+                canWalk = true;
+                roleface = 0;
+            }
+            if (y1 - WoodManSta.Ry == -2 && WoodManSta.GameData[WoodManSta.Rx * 19 + WoodManSta.Ry - 1] == 0)
+            {
+                canWalk = true;
+                roleface = 1;
+            }
+            if (x1 - WoodManSta.Rx == -2 && WoodManSta.GameData[(WoodManSta.Rx - 1) * 19 + WoodManSta.Ry] == 0)
+            {
+                canWalk = true;
+                roleface = 2;
+            }
+            if (x1 - WoodManSta.Rx == 2 && WoodManSta.GameData[(WoodManSta.Rx + 1) * 19 + WoodManSta.Ry] == 0)
+            {
+                canWalk = true;
+                roleface = 3;
+            }
+            if (x1 == WoodManSta.Rx && y1 == WoodManSta.Ry)
+            {
+                canWalk = true;
+                stay = true;
+            }
             if (canWalk)
             {
-                if (!stay) ShowManWalk(roleface, eface1, eface2);
+                if (!stay)
+                {
+                    ShowManWalk(roleface, eface1, eface2);
+                }
                 if (WoodManSta.Rx == WoodManSta.ExitX && WoodManSta.Ry == WoodManSta.ExitY)
-                { result = true; SDL_Delay(1000); Redraw(); UpdateAllScreen(); return result; }
-                if (!doEnemyMove()) { result = false; return result; }
+                {
+                    result = true;
+                    SDL_Delay(1000);
+                    Redraw();
+                    UpdateAllScreen();
+                    return result;
+                }
+                if (!doEnemyMove())
+                {
+                    result = false;
+                    return result;
+                }
             }
         }
     }
@@ -3329,19 +4366,35 @@ void ShowManWalk(int face, int Eface1, int Eface2)
 {
     int x = 80, y = 90;
     int x2 = 0, y2 = 0;
-    if (face == 0) y2 = 10;
-    if (face == 1) y2 = -10;
-    if (face == 2) x2 = -16;
-    if (face == 3) x2 = 16;
+    if (face == 0)
+    {
+        y2 = 10;
+    }
+    if (face == 1)
+    {
+        y2 = -10;
+    }
+    if (face == 2)
+    {
+        x2 = -16;
+    }
+    if (face == 3)
+    {
+        x2 = 16;
+    }
     for (int i1 = 0; i1 < 3; i1++)
     {
         for (int i = 0; i < 100; i++)
         {
             int x1 = i / 10, y1 = i % 10;
             if ((x1 + y1) % 2 == 0)
+            {
                 DrawPartPic(WoodPic, 0, 450, 48, 30, x1 * 48 + x, y1 * 30 + y);
+            }
             else
+            {
                 DrawPartPic(WoodPic, 48, 450, 48, 30, x1 * 48 + x, y1 * 30 + y);
+            }
         }
         for (int y1 = 0; y1 <= 18; y1++)
         {
@@ -3351,40 +4404,76 @@ void ShowManWalk(int face, int Eface1, int Eface2)
                 if (WoodManSta.GameData[idx] == 1)
                 {
                     if (y1 % 2 == 0)
+                    {
                         DrawPartPic(WoodPic, 48, 192, 48, 48, (x1 / 2) * 48 + 23 + x, (y1 / 2) * 30 - 18 + y);
+                    }
                     if (x1 % 2 == 0)
+                    {
                         DrawPartPic(WoodPic, 96, 192, 48, 48, (x1 / 2) * 48 + x, (y1 / 2) * 30 - 15 + y);
+                    }
                 }
                 if (WoodManSta.ExitX == x1 && WoodManSta.ExitY == y1)
+                {
                     DrawPartPic(WoodPic, 96, 450, 48, 30, (x1 / 2) * 48 + x, (y1 / 2) * 30 + y);
+                }
                 if (WoodManSta.Exy[0][0] == x1 && WoodManSta.Exy[0][1] == y1)
+                {
                     DrawPartPic(WoodPic, 0, 48 * Eface1, 48, 48, (x1 / 2) * 48 + x, (y1 / 2) * 30 - 25 + y);
+                }
                 if (WoodManSta.Exy[1][0] == x1 && WoodManSta.Exy[1][1] == y1)
+                {
                     DrawPartPic(WoodPic, 0, 48 * Eface1, 48, 48, (x1 / 2) * 48 + x, (y1 / 2) * 30 - 25 + y);
+                }
                 if (WoodManSta.Rx == x1 && WoodManSta.Ry == y1)
                 {
                     if (i1 == 2)
                     {
                         int tx = WoodManSta.Rx, ty = WoodManSta.Ry;
-                        if (face == 0) ty = WoodManSta.Ry + 2;
-                        if (face == 1) ty = WoodManSta.Ry - 2;
-                        if (face == 2) tx = WoodManSta.Rx - 2;
-                        if (face == 3) tx = WoodManSta.Rx + 2;
+                        if (face == 0)
+                        {
+                            ty = WoodManSta.Ry + 2;
+                        }
+                        if (face == 1)
+                        {
+                            ty = WoodManSta.Ry - 2;
+                        }
+                        if (face == 2)
+                        {
+                            tx = WoodManSta.Rx - 2;
+                        }
+                        if (face == 3)
+                        {
+                            tx = WoodManSta.Rx + 2;
+                        }
                         DrawPartPic(WoodPic, 0, 240 + 48 * face, 48, 48, (tx / 2) * 48 + x, (ty / 2) * 30 - 25 + y);
                     }
                     else
+                    {
                         DrawPartPic(WoodPic, 48 * (i1 + 1), 240 + 48 * face, 48, 48,
                             (x1 / 2) * 48 + x + ((i1 + 1) * x2), (y1 / 2) * 30 - 25 + y + ((i1 + 1) * y2));
+                    }
                 }
             }
         }
         UpdateAllScreen();
         SDL_Delay(100);
     }
-    if (face == 0) WoodManSta.Ry += 2;
-    if (face == 1) WoodManSta.Ry -= 2;
-    if (face == 2) WoodManSta.Rx -= 2;
-    if (face == 3) WoodManSta.Rx += 2;
+    if (face == 0)
+    {
+        WoodManSta.Ry += 2;
+    }
+    if (face == 1)
+    {
+        WoodManSta.Ry -= 2;
+    }
+    if (face == 2)
+    {
+        WoodManSta.Rx -= 2;
+    }
+    if (face == 3)
+    {
+        WoodManSta.Rx += 2;
+    }
 }
 
 void ShowWoodManWalk(int num, int Eface1, int Eface2, int RoleFace)
@@ -3394,23 +4483,48 @@ void ShowWoodManWalk(int num, int Eface1, int Eface2, int RoleFace)
     uint8_t* Ey1 = &WoodManSta.Exy[num][1];
     uint8_t* Ex2 = &WoodManSta.Exy[abs(num - 1)][0];
     uint8_t* Ey2 = &WoodManSta.Exy[abs(num - 1)][1];
-    int* Ef1; int* Ef2;
-    if (num == 0) { Ef1 = &Eface1; Ef2 = &Eface2; }
-    else { Ef2 = &Eface1; Ef1 = &Eface2; }
+    int* Ef1;
+    int* Ef2;
+    if (num == 0)
+    {
+        Ef1 = &Eface1;
+        Ef2 = &Eface2;
+    }
+    else
+    {
+        Ef2 = &Eface1;
+        Ef1 = &Eface2;
+    }
     int x2 = 0, y2 = 0;
-    if (*Ef1 == 0) y2 = 10;
-    if (*Ef1 == 1) y2 = -10;
-    if (*Ef1 == 2) x2 = -16;
-    if (*Ef1 == 3) x2 = 16;
+    if (*Ef1 == 0)
+    {
+        y2 = 10;
+    }
+    if (*Ef1 == 1)
+    {
+        y2 = -10;
+    }
+    if (*Ef1 == 2)
+    {
+        x2 = -16;
+    }
+    if (*Ef1 == 3)
+    {
+        x2 = 16;
+    }
     for (int i1 = 0; i1 < 3; i1++)
     {
         for (int i = 0; i < 100; i++)
         {
             int x1 = i / 10, y1 = i % 10;
             if ((x1 + y1) % 2 == 0)
+            {
                 DrawPartPic(WoodPic, 0, 450, 48, 30, x1 * 48 + x, y1 * 30 + y);
+            }
             else
+            {
                 DrawPartPic(WoodPic, 48, 450, 48, 30, x1 * 48 + x, y1 * 30 + y);
+            }
         }
         for (int y1 = 0; y1 <= 18; y1++)
         {
@@ -3419,39 +4533,77 @@ void ShowWoodManWalk(int num, int Eface1, int Eface2, int RoleFace)
                 int idx = x1 * 19 + y1;
                 if (WoodManSta.GameData[idx] == 1)
                 {
-                    if (y1 % 2 == 0) DrawPartPic(WoodPic, 48, 192, 48, 48, (x1 / 2) * 48 + 23 + x, (y1 / 2) * 30 - 18 + y);
-                    if (x1 % 2 == 0) DrawPartPic(WoodPic, 96, 192, 48, 48, (x1 / 2) * 48 + x, (y1 / 2) * 30 - 15 + y);
+                    if (y1 % 2 == 0)
+                    {
+                        DrawPartPic(WoodPic, 48, 192, 48, 48, (x1 / 2) * 48 + 23 + x, (y1 / 2) * 30 - 18 + y);
+                    }
+                    if (x1 % 2 == 0)
+                    {
+                        DrawPartPic(WoodPic, 96, 192, 48, 48, (x1 / 2) * 48 + x, (y1 / 2) * 30 - 15 + y);
+                    }
                 }
                 if (WoodManSta.ExitX == x1 && WoodManSta.ExitY == y1)
+                {
                     DrawPartPic(WoodPic, 96, 450, 48, 30, (x1 / 2) * 48 + x, (y1 / 2) * 30 + y);
+                }
                 if (*Ex1 == x1 && *Ey1 == y1)
                 {
                     if (i1 == 2)
                     {
                         int tx = *Ex1, ty = *Ey1;
-                        if (*Ef1 == 0) ty = *Ey1 + 2;
-                        if (*Ef1 == 1) ty = *Ey1 - 2;
-                        if (*Ef1 == 2) tx = *Ex1 - 2;
-                        if (*Ef1 == 3) tx = *Ex1 + 2;
+                        if (*Ef1 == 0)
+                        {
+                            ty = *Ey1 + 2;
+                        }
+                        if (*Ef1 == 1)
+                        {
+                            ty = *Ey1 - 2;
+                        }
+                        if (*Ef1 == 2)
+                        {
+                            tx = *Ex1 - 2;
+                        }
+                        if (*Ef1 == 3)
+                        {
+                            tx = *Ex1 + 2;
+                        }
                         DrawPartPic(WoodPic, 0, 48 * (*Ef1), 48, 48, (tx / 2) * 48 + x, (ty / 2) * 30 - 25 + y);
                     }
                     else
+                    {
                         DrawPartPic(WoodPic, 48 * (i1 + 1), 48 * (*Ef1), 48, 48,
                             (x1 / 2) * 48 + x + (i1 + 1) * x2, (y1 / 2) * 30 - 25 + y + (i1 + 1) * y2);
+                    }
                 }
                 if (*Ex2 == x1 && *Ey2 == y1)
+                {
                     DrawPartPic(WoodPic, 0, 48 * (*Ef2), 48, 48, (x1 / 2) * 48 + x, (y1 / 2) * 30 - 25 + y);
+                }
                 if (WoodManSta.Rx == x1 && WoodManSta.Ry == y1)
+                {
                     DrawPartPic(WoodPic, 0, 240 + 48 * RoleFace, 48, 48, (x1 / 2) * 48 + x, (y1 / 2) * 30 - 25 + y);
+                }
             }
         }
         UpdateAllScreen();
         SDL_Delay(100);
     }
-    if (*Ef1 == 0) *Ey1 += 2;
-    if (*Ef1 == 1) *Ey1 -= 2;
-    if (*Ef1 == 2) *Ex1 -= 2;
-    if (*Ef1 == 3) *Ex1 += 2;
+    if (*Ef1 == 0)
+    {
+        *Ey1 += 2;
+    }
+    if (*Ef1 == 1)
+    {
+        *Ey1 -= 2;
+    }
+    if (*Ef1 == 2)
+    {
+        *Ex1 -= 2;
+    }
+    if (*Ef1 == 3)
+    {
+        *Ex1 += 2;
+    }
 }
 
 int DancerAfter90S()
@@ -3478,10 +4630,19 @@ int DancerAfter90S()
         uint32_t now = SDL_GetTicks();
         uint32_t elapsed = now - ori_time;
         if (elapsed < (uint32_t)(demand_time * 0.7))
+        {
             DrawRectangle(0, 420, 640 * elapsed / demand_time, 14, ColColor(47), ColColor(0xFF), 255);
+        }
         else if (elapsed <= demand_time)
+        {
             DrawRectangle(0, 420, 640 * elapsed / demand_time, 14, ColColor(70), ColColor(0xFF), 255);
-        else { WaitAnyKey(); result = 0; break; }
+        }
+        else
+        {
+            WaitAnyKey();
+            result = 0;
+            break;
+        }
         UpdateAllScreen();
         if (event.type == SDL_EVENT_KEY_DOWN)
         {
@@ -3496,20 +4657,27 @@ int DancerAfter90S()
                 else if (iskey)
                 {
                     for (int i = 0; i <= DanceNum; i++)
+                    {
                         DrawSPic(4678 + DanceList[i], 320 - 43 * (DanceLong / 2) + i * 43, 120 - 62);
+                    }
                     DanceNum = 0;
                     iskey = false;
                 }
             }
             else if (event.key.key == SDLK_SPACE && iskey)
             {
-                result = 1; break;
+                result = 1;
+                break;
             }
         }
         if (event.type == SDL_EVENT_KEY_UP)
         {
             iskey = true;
-            if (event.key.key == SDLK_ESCAPE) { result = 0; break; }
+            if (event.key.key == SDLK_ESCAPE)
+            {
+                result = 0;
+                break;
+            }
         }
         event.key.key = 0;
     }
@@ -3523,7 +4691,10 @@ void RoleEnding(int starnum, int headnum, int talknum)
     int framex = CENTER_X - 384;
     int framey = CENTER_Y - 240 + 160 * (starnum % 3);
     int h = 160, w = 768;
-    if (starnum % 3 == 0) Redraw();
+    if (starnum % 3 == 0)
+    {
+        Redraw();
+    }
 
     uint8_t r = rand() % 128, g = rand() % 128, b = rand() % 128;
     uint32_t clr = MapRGBA(r, g, b);
@@ -3536,11 +4707,17 @@ void RoleEnding(int starnum, int headnum, int talknum)
     ny = ty + 22;
     if (starnum % 2 == 0)
     {
-        tx = framex + 250; hx = framex + 10; nx = hx + 160 + 40; sy2 = nx;
+        tx = framex + 250;
+        hx = framex + 10;
+        nx = hx + 160 + 40;
+        sy2 = nx;
     }
     else
     {
-        tx = framex + 10; hx = framex + 588; nx = hx - 55; sy2 = nx;
+        tx = framex + 10;
+        hx = framex + 588;
+        nx = hx - 55;
+        sy2 = nx;
     }
 
     std::string str1 = Star[starnum];
@@ -3584,7 +4761,11 @@ void RoleEnding(int starnum, int headnum, int talknum)
             std::string pword = talkstr.substr(ch, lenutf8);
             DrawShadowText(pword.c_str(), tx + 20 * c1, ty + 20 * r1, ColColor(color1), ColColor(color2));
             c1++;
-            if (c1 == cell) { c1 = 0; r1++; }
+            if (c1 == cell)
+            {
+                c1 = 0;
+                r1++;
+            }
             ch += lenutf8;
         }
     }
@@ -3597,19 +4778,61 @@ void CalAddPro(int magictype, int& attackadd, int& speedadd, int& defenceadd, in
 {
     switch (magictype)
     {
-    case 1: attackadd = 4; speedadd = 0; defenceadd = 4; HPadd = 30; MPadd = 40; break;
-    case 2: attackadd = 5; speedadd = 1; defenceadd = 3; HPadd = 20; MPadd = 30; break;
-    case 3: attackadd = 3; speedadd = 0; defenceadd = 5; HPadd = 40; MPadd = 20; break;
-    case 4: attackadd = 4; speedadd = 2; defenceadd = 4; HPadd = 30; MPadd = 20; break;
-    case 5: attackadd = 2; speedadd = 3; defenceadd = 2; HPadd = 30; MPadd = 30; break;
-    default: attackadd = 0; speedadd = 0; defenceadd = 0; HPadd = 0; MPadd = 0; break;
+    case 1:
+        attackadd = 4;
+        speedadd = 0;
+        defenceadd = 4;
+        HPadd = 30;
+        MPadd = 40;
+        break;
+    case 2:
+        attackadd = 5;
+        speedadd = 1;
+        defenceadd = 3;
+        HPadd = 20;
+        MPadd = 30;
+        break;
+    case 3:
+        attackadd = 3;
+        speedadd = 0;
+        defenceadd = 5;
+        HPadd = 40;
+        MPadd = 20;
+        break;
+    case 4:
+        attackadd = 4;
+        speedadd = 2;
+        defenceadd = 4;
+        HPadd = 30;
+        MPadd = 20;
+        break;
+    case 5:
+        attackadd = 2;
+        speedadd = 3;
+        defenceadd = 2;
+        HPadd = 30;
+        MPadd = 30;
+        break;
+    default:
+        attackadd = 0;
+        speedadd = 0;
+        defenceadd = 0;
+        HPadd = 0;
+        MPadd = 0;
+        break;
     }
 }
 
 void SetAttribute(int rnum, int selecttype, int modlevel, int minlevel, int maxlevel)
 {
-    if (minlevel == 0) minlevel = 1;
-    if (maxlevel == 0) maxlevel = 60;
+    if (minlevel == 0)
+    {
+        minlevel = 1;
+    }
+    if (maxlevel == 0)
+    {
+        maxlevel = 60;
+    }
 
     int leveltype = selecttype % 10;
     int magictype = selecttype / 10;
@@ -3622,16 +4845,24 @@ void SetAttribute(int rnum, int selecttype, int modlevel, int minlevel, int maxl
     {
         lv = Rrole[0].Level;
         for (int i = 1; i <= 5; i++)
+        {
             if (TeamList[i] > 0 && Rrole[TeamList[i]].Level > lv)
+            {
                 lv = Rrole[TeamList[i]].Level;
+            }
+        }
         break;
     }
     case 2:
     {
         lv = Rrole[0].Level;
         for (int i = 1; i <= 5; i++)
+        {
             if (TeamList[i] > 0 && Rrole[TeamList[i]].Level < lv)
+            {
                 lv = Rrole[TeamList[i]].Level;
+            }
+        }
         break;
     }
     case 3:
@@ -3646,19 +4877,34 @@ void SetAttribute(int rnum, int selecttype, int modlevel, int minlevel, int maxl
                 j++;
                 sum += Rrole[TeamList[i]].Level;
                 if (Rrole[TeamList[i]].Level < lv)
+                {
                     lv = Rrole[TeamList[i]].Level;
+                }
             }
-            else break;
+            else
+            {
+                break;
+            }
         }
-        if (j > 1) { sum -= lv; lv = sum / (j - 1); }
+        if (j > 1)
+        {
+            sum -= lv;
+            lv = sum / (j - 1);
+        }
         break;
     }
     default: lv = Rrole[0].Level; break;
     }
 
     lv += modlevel;
-    if (lv > maxlevel) lv = maxlevel;
-    if (lv < minlevel) lv = minlevel;
+    if (lv > maxlevel)
+    {
+        lv = maxlevel;
+    }
+    if (lv < minlevel)
+    {
+        lv = minlevel;
+    }
 
     // 基础属性
     Rrole[rnum].MaxHP = 50;
@@ -3677,11 +4923,17 @@ void SetAttribute(int rnum, int selecttype, int modlevel, int minlevel, int maxl
     // 武功加成
     for (int i = 0; i < 10; i++)
     {
-        if (Rrole[rnum].Magic[i] <= 0) break;
+        if (Rrole[rnum].Magic[i] <= 0)
+        {
+            break;
+        }
         int mnum = Rrole[rnum].Magic[i];
         int magiclevel = Rrole[rnum].MagLevel[i] / 100 + 1;
         int magichurt = Rmagic[mnum].Attack[0] + (Rmagic[mnum].Attack[1] - Rmagic[mnum].Attack[0]) * magiclevel / 10;
-        if (Rmagic[mnum].HurtType == 2) magichurt = 1000;
+        if (Rmagic[mnum].HurtType == 2)
+        {
+            magichurt = 1000;
+        }
         magichurt /= 10;
         switch (Rmagic[mnum].MagicType)
         {
@@ -3703,7 +4955,10 @@ void SetAttribute(int rnum, int selecttype, int modlevel, int minlevel, int maxl
     // 内功加成
     for (int i = 0; i < 4; i++)
     {
-        if (Rrole[rnum].NeiGong[i] <= 0) break;
+        if (Rrole[rnum].NeiGong[i] <= 0)
+        {
+            break;
+        }
         int magiclevel = Rrole[rnum].NGLevel[i] / 100 + 1;
         Rrole[rnum].MaxHP += 50 * magiclevel;
         Rrole[rnum].MaxMP += 50 * magiclevel;
@@ -3714,7 +4969,10 @@ void SetAttribute(int rnum, int selecttype, int modlevel, int minlevel, int maxl
     }
 
     // 等级属性
-    auto logN = [](double base, double x) -> double { return (x > 0 && base > 0) ? log(x) / log(base) : 0; };
+    auto logN = [](double base, double x) -> double
+    {
+        return (x > 0 && base > 0) ? log(x) / log(base) : 0;
+    };
     Rrole[rnum].Level = lv;
     Rrole[rnum].MaxHP = std::min(MAX_HP, 50 + (int)((Rrole[rnum].IncLife + 1) * lv * logN(4, lv)) + rand() % lv - rand() % lv);
     Rrole[rnum].CurrentHP = Rrole[rnum].MaxHP;
@@ -3724,9 +4982,12 @@ void SetAttribute(int rnum, int selecttype, int modlevel, int minlevel, int maxl
     Rrole[rnum].Defence = 30 + (int)((Rrole[rnum].AddDef + 1) * (lv - 1) * logN(10, lv)) + rand() % (lv / 2 + 1) - rand() % (lv / 2 + 1);
     Rrole[rnum].Speed = 30 + (int)(Rrole[rnum].AddSpeed * lv * logN(20, lv)) + rand() % (lv / 2 + 1) - rand() % (lv / 2 + 1);
 
-    auto addSkill = [&](int& skill, int lv2) {
+    auto addSkill = [&](int& skill, int lv2)
+    {
         if (skill > 10)
+        {
             skill += (int)(2 * lv2 * logN(20, lv2)) + rand() % (lv2 / 3 + 1) - rand() % (lv2 / 3 + 1);
+        }
     };
     addSkill(Rrole[rnum].Fist, lv);
     addSkill(Rrole[rnum].Sword, lv);
@@ -3740,13 +5001,18 @@ void SetAttribute(int rnum, int selecttype, int modlevel, int minlevel, int maxl
     for (int i = 46; i <= 54; i++)
     {
         if (Rrole[rnum].Data[i] > MaxProList[i])
+        {
             Rrole[rnum].Data[i] = MaxProList[i];
+        }
     }
 
     if (magictype == 7)
     {
         int ml = lv * 20;
-        if (ml > 999) ml = 999;
+        if (ml > 999)
+        {
+            ml = 999;
+        }
         Rrole[rnum].MagLevel[0] = ml;
     }
 }
@@ -3756,7 +5022,9 @@ int GetItemAmount(int inum)
     for (int i = 0; i < MAX_ITEM_AMOUNT; i++)
     {
         if (RItemList[i].Number == inum)
+        {
             return RItemList[i].Amount;
+        }
     }
     return 0;
 }
@@ -3771,7 +5039,10 @@ int CorrectMagic(int rnum)
             kyslog("Role {}, magic {}", rnum, i1);
             for (int i2 = 0; i2 < 4; i2++)
             {
-                if (Rrole[rnum].NeiGong[i2] == Rrole[rnum].Magic[i1]) break;
+                if (Rrole[rnum].NeiGong[i2] == Rrole[rnum].Magic[i1])
+                {
+                    break;
+                }
                 if (Rrole[rnum].NeiGong[i2] <= 0)
                 {
                     Rrole[rnum].NeiGong[i2] = Rrole[rnum].Magic[i1];
@@ -3790,7 +5061,10 @@ int CorrectMagic(int rnum)
             kyslog("Role {}, inner magic {}", rnum, i1);
             for (int i2 = 0; i2 < 10; i2++)
             {
-                if (Rrole[rnum].Magic[i2] == Rrole[rnum].NeiGong[i1]) break;
+                if (Rrole[rnum].Magic[i2] == Rrole[rnum].NeiGong[i1])
+                {
+                    break;
+                }
                 if (Rrole[rnum].Magic[i2] <= 0)
                 {
                     Rrole[rnum].Magic[i2] = Rrole[rnum].NeiGong[i1];
@@ -3825,7 +5099,10 @@ void BookList()
     Redraw();
     UpdateAllScreen();
     int i = CommonScrollMenu(220, 10, 200, j - 1, 15, menuStr);
-    if (i > -1) i = itemlist[i];
+    if (i > -1)
+    {
+        i = itemlist[i];
+    }
     x50[28931] = i;
 }
 
@@ -3834,7 +5111,10 @@ int GetStarAmount()
     int result = 0;
     for (int i = 0; i < 108; i++)
     {
-        if (GetStarState(i) > 0) result++;
+        if (GetStarState(i) > 0)
+        {
+            result++;
+        }
     }
     return result;
 }
@@ -3844,8 +5124,14 @@ int GetStarAmount()
 void JumpScene(int snum, int y, int x)
 {
     CurScene = snum;
-    if (x == -2) x = Rscene[CurScene].EntranceX;
-    if (y == -2) y = Rscene[CurScene].EntranceY;
+    if (x == -2)
+    {
+        x = Rscene[CurScene].EntranceX;
+    }
+    if (y == -2)
+    {
+        y = Rscene[CurScene].EntranceY;
+    }
     Cx = x + Cx - Sx;
     Cy = y + Cy - Sy;
     Sx = x;
@@ -3884,9 +5170,9 @@ void NewShop(int shop_num)
 {
     TShop sell = RShop[shop_num];
     int money = GetItemAmount(MONEY_ID);
-    int buyAmount[5] = {0};
+    int buyAmount[5] = { 0 };
     int holdAmount[5];
-    int totalbuy[5] = {0};
+    int totalbuy[5] = { 0 };
     std::string menuStr[5];
 
     for (int i = 0; i < 5; i++)
@@ -3914,7 +5200,8 @@ void NewShop(int shop_num)
     bool sure = false;
     bool refresh = true;
     int pmenu = -1, pselect = -1, plr = -1;
-    auto finishShop = [&]() {
+    auto finishShop = [&]()
+    {
         for (int i = 0; i < 5; i++)
         {
             RShop[shop_num].Amount[i] -= totalbuy[i];
@@ -3932,7 +5219,9 @@ void NewShop(int shop_num)
         LoadFreshScreen();
         int totalprice = 0;
         for (int i = 0; i < 5; i++)
+        {
             totalprice += sell.Price[i] * buyAmount[i];
+        }
 
         DrawRectangle(x, y, 420, 116, 0, ColColor(255), 128);
         for (int i = 0; i < 5; i++)
@@ -3944,18 +5233,31 @@ void NewShop(int shop_num)
             {
                 DrawShadowText(menuStr[i].c_str(), x + 3, y + 2 + 22 * i, ColColor(0x64), ColColor(0x66));
                 DrawEngShadowText(buf, x + 120, y + 2 + 22 * i, ColColor(0x64), ColColor(0x66));
-                if (lr < 0) { mixcolorl = 0xFFFFFFFF; mixalphal = 25; }
-                if (lr > 0) { mixcolorr = 0xFFFFFFFF; mixalphar = 25; }
+                if (lr < 0)
+                {
+                    mixcolorl = 0xFFFFFFFF;
+                    mixalphal = 25;
+                }
+                if (lr > 0)
+                {
+                    mixcolorr = 0xFFFFFFFF;
+                    mixalphar = 25;
+                }
             }
             else
             {
                 DrawShadowText(menuStr[i].c_str(), x + 3, y + 2 + 22 * i, ColColor(0x5), ColColor(0x7));
                 DrawEngShadowText(buf, x + 120, y + 2 + 22 * i, ColColor(0x5), ColColor(0x7));
             }
-            if (buyAmount[i] <= 0) { mixcolorl = 0; mixalphal = 50; }
+            if (buyAmount[i] <= 0)
+            {
+                mixcolorl = 0;
+                mixalphal = 50;
+            }
             if (buyAmount[i] >= sell.Amount[i] || totalprice + sell.Price[i] > money)
             {
-                mixcolorr = 0; mixalphar = 50;
+                mixcolorr = 0;
+                mixalphar = 50;
             }
             DrawMPic(2004, arrowlx, i * l + arrowy, -1, 0, 255, mixcolorl, mixalphal);
             DrawMPic(2005, arrowrx, i * l + arrowy, -1, 0, 255, mixcolorr, mixalphar);
@@ -3967,14 +5269,18 @@ void NewShop(int shop_num)
         DrawTextWithRect(word2, x, y2 + 40, 160, 0, 0x202020, 255, 0);
 
         // 底部 購買/反悔/離開
-        std::string btns[3] = {"購買", "反悔", "離開"};
+        std::string btns[3] = { "購買", "反悔", "離開" };
         DrawTextFrame(x2, y2, 16);
         for (int i = 0; i < 3; i++)
         {
             if (i == select && menu == 5)
+            {
                 DrawShadowText(btns[i].c_str(), x2 + 19 + i * 60, y2 + 3, ColColor(0x66), ColColor(0x64));
+            }
             else
+            {
                 DrawShadowText(btns[i].c_str(), x2 + 19 + i * 60, y2 + 3, 0, 0x202020);
+            }
         }
         UpdateAllScreen();
     };
@@ -3993,7 +5299,10 @@ void NewShop(int shop_num)
         SDL_Delay(20);
 
         int prevBuyAmount[5];
-        for (int i = 0; i < 5; i++) prevBuyAmount[i] = buyAmount[i];
+        for (int i = 0; i < 5; i++)
+        {
+            prevBuyAmount[i] = buyAmount[i];
+        }
 
         if (event.type == SDL_EVENT_KEY_DOWN)
         {
@@ -4010,7 +5319,10 @@ void NewShop(int shop_num)
                     buyAmount[menu] = std::min(sell.Amount[menu], buyAmount[menu] + 1);
                     lr = 1;
                 }
-                if (pvalue != buyAmount[menu]) refresh = true;
+                if (pvalue != buyAmount[menu])
+                {
+                    refresh = true;
+                }
             }
         }
         else if (event.type == SDL_EVENT_KEY_UP)
@@ -4020,24 +5332,39 @@ void NewShop(int shop_num)
             {
             case SDLK_UP:
                 menu = menu - 1;
-                if (menu < 0) menu = 5;
+                if (menu < 0)
+                {
+                    menu = 5;
+                }
                 break;
             case SDLK_DOWN:
                 menu = menu + 1;
-                if (menu > 5) menu = 0;
+                if (menu > 5)
+                {
+                    menu = 0;
+                }
                 break;
             case SDLK_LEFT:
-                if (menu == 5) select = (select - 1 + 3) % 3;
+                if (menu == 5)
+                {
+                    select = (select - 1 + 3) % 3;
+                }
                 break;
             case SDLK_RIGHT:
-                if (menu == 5) select = (select + 1) % 3;
+                if (menu == 5)
+                {
+                    select = (select + 1) % 3;
+                }
                 break;
             case SDLK_ESCAPE:
                 finishShop();
                 return;
             case SDLK_RETURN:
             case SDLK_SPACE:
-                if (menu == 5) sure = true;
+                if (menu == 5)
+                {
+                    sure = true;
+                }
                 break;
             }
         }
@@ -4059,16 +5386,24 @@ void NewShop(int shop_num)
                         lr = 1;
                     }
                     else
+                    {
                         lr = 0;
+                    }
                 }
-                if (pvalue != buyAmount[menu]) refresh = true;
+                if (pvalue != buyAmount[menu])
+                {
+                    refresh = true;
+                }
             }
         }
         else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP)
         {
             if (event.button.button == SDL_BUTTON_LEFT)
             {
-                if (menu == 5 && select >= 0 && select <= 2) sure = true;
+                if (menu == 5 && select >= 0 && select <= 2)
+                {
+                    sure = true;
+                }
             }
             else if (event.button.button == SDL_BUTTON_RIGHT)
             {
@@ -4081,7 +5416,9 @@ void NewShop(int shop_num)
         {
             int xm, ym;
             if (MouseInRegion(x, y, w, l * 5 + 10, xm, ym))
+            {
                 menu = RegionParameter((ym - y - 5) / l, 0, 4);
+            }
             if (MouseInRegion(x2, y2, w2, l + 10, xm, ym))
             {
                 menu = 5;
@@ -4094,9 +5431,16 @@ void NewShop(int shop_num)
         // 检查总价是否超出，超出则回退
         int totalprice = 0;
         for (int i = 0; i < 5; i++)
+        {
             totalprice += sell.Price[i] * buyAmount[i];
+        }
         if (totalprice > money)
-            for (int i = 0; i < 5; i++) buyAmount[i] = prevBuyAmount[i];
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                buyAmount[i] = prevBuyAmount[i];
+            }
+        }
 
         if (sure)
         {
@@ -4104,7 +5448,7 @@ void NewShop(int shop_num)
             refresh = true;
             switch (select)
             {
-            case 0: // 購買
+            case 0:    // 購買
                 for (int i = 0; i < 5; i++)
                 {
                     sell.Amount[i] -= buyAmount[i];
@@ -4114,7 +5458,7 @@ void NewShop(int shop_num)
                     buyAmount[i] = 0;
                 }
                 break;
-            case 1: // 反悔
+            case 1:    // 反悔
                 for (int i = 0; i < 5; i++)
                 {
                     sell.Amount[i] += totalbuy[i];
@@ -4124,7 +5468,7 @@ void NewShop(int shop_num)
                 }
                 money = GetItemAmount(MONEY_ID);
                 break;
-            case 2: // 離開
+            case 2:    // 離開
                 finishShop();
                 return;
             }
@@ -4148,9 +5492,14 @@ void ShowMap()
     double a11 = 1.2762, a12 = -0.7717, a21 = 0.1185, a22 = 1.6291;
     double x0 = 121.9534, y0 = -194.0342;
     int picnum = 4699;
-    if (picnum >= SPicAmount) return;
+    if (picnum >= SPicAmount)
+    {
+        return;
+    }
     if (SPNGIndex[picnum].Loaded == 0)
+    {
         LoadOnePNGTexture("resource/smap", pSPic, SPNGIndex[picnum]);
+    }
     SPNGIndex[picnum].x = 0;
     SPNGIndex[picnum].y = 0;
 
@@ -4160,9 +5509,10 @@ void ShowMap()
     int l = SceneAmount;
     for (int i = 0; i < l; i++)
     {
-        if ((Rscene[i].MainEntranceY1 == 0 && Rscene[i].MainEntranceX1 == 0 &&
-            Rscene[i].MainEntranceX2 == 0 && Rscene[i].MainEntranceY2 == 0) || Rscene[i].EnCondition != 0)
+        if ((Rscene[i].MainEntranceY1 == 0 && Rscene[i].MainEntranceX1 == 0 && Rscene[i].MainEntranceX2 == 0 && Rscene[i].MainEntranceY2 == 0) || Rscene[i].EnCondition != 0)
+        {
             continue;
+        }
         scenex.push_back(Rscene[i].MainEntranceX1);
         sceney.push_back(Rscene[i].MainEntranceY1);
         scenenum.push_back(i);
@@ -4171,7 +5521,11 @@ void ShowMap()
         str3.push_back(buf);
     }
     int u = (int)scenex.size();
-    if (u == 0) { WaitAnyKey(); return; }
+    if (u == 0)
+    {
+        WaitAnyKey();
+        return;
+    }
 
     auto TransCoord = [&](int& tx, int& ty)
     {
@@ -4186,28 +5540,43 @@ void ShowMap()
         if (n % 10 == 0)
         {
             SDL_Rect dest1;
-            dest1.x = 0; dest1.y = 30; dest1.w = 640; dest1.h = 380;
+            dest1.x = 0;
+            dest1.y = 30;
+            dest1.w = 640;
+            dest1.h = 380;
             DrawSPic(picnum, xp, yp + 30, &dest1, 0, 255, 0, 0);
             for (int i = 0; i < u; i++)
             {
                 int tx = 313 + ((sceney[i] - scenex[i]) * 5) / 8;
                 int ty = 63 + ((sceney[i] + scenex[i]) * 5) / 16;
                 TransCoord(tx, ty);
-                dest1.x = 15; dest1.y = 0; dest1.w = 15; dest1.h = 15;
+                dest1.x = 15;
+                dest1.y = 0;
+                dest1.w = 15;
+                dest1.h = 15;
                 DrawSPic(picnum, tx, ty, &dest1, 0, 255, 0, 0);
-                if (MouseInRegion(tx, ty, 15, 15)) p = i;
+                if (MouseInRegion(tx, ty, 15, 15))
+                {
+                    p = i;
+                }
             }
             // 选中场景标记
             int tx = 313 + ((sceney[p] - scenex[p]) * 5) / 8;
             int ty = 63 + ((sceney[p] + scenex[p]) * 5) / 16;
             TransCoord(tx, ty);
-            dest1.x = 30; dest1.y = 0; dest1.w = 15; dest1.h = 15;
+            dest1.x = 30;
+            dest1.y = 0;
+            dest1.w = 15;
+            dest1.h = 15;
             DrawSPic(picnum, tx, ty, &dest1, 0, 255, 0, 0);
             // 船
             tx = 313 + ((ShipX - ShipY) * 5) / 8;
             ty = 63 + ((ShipX + ShipY) * 5) / 16;
             TransCoord(tx, ty);
-            dest1.x = 45; dest1.y = 0; dest1.w = 15; dest1.h = 15;
+            dest1.x = 45;
+            dest1.y = 0;
+            dest1.w = 15;
+            dest1.h = 15;
             DrawSPic(picnum, tx, ty, &dest1, 0, 255, 0, 0);
             CleanTextScreen();
             DrawShadowText(str2[p].c_str(), 37 + xp, 80 + yp, ColColor(21), ColColor(25));
@@ -4225,28 +5594,54 @@ void ShowMap()
             int ty = 63 + ((My + Mx) * 5) / 16;
             TransCoord(tx, ty);
             SDL_Rect dest1;
-            dest1.x = 0; dest1.y = 0; dest1.w = 15; dest1.h = 15;
+            dest1.x = 0;
+            dest1.y = 0;
+            dest1.w = 15;
+            dest1.h = 15;
             DrawSPic(picnum, tx, ty, &dest1, 0, 255, 0, 0);
         }
         UpdateAllScreen();
         SDL_Delay(20);
         n++;
-        if (n == 1000) n = 0;
+        if (n == 1000)
+        {
+            n = 0;
+        }
         CheckBasicEvent();
         if (event.type == SDL_EVENT_KEY_UP)
         {
-            if (event.key.key == SDLK_ESCAPE || event.key.key == SDLK_RETURN || event.key.key == SDLK_SPACE) break;
+            if (event.key.key == SDLK_ESCAPE || event.key.key == SDLK_RETURN || event.key.key == SDLK_SPACE)
+            {
+                break;
+            }
             if (event.key.key == SDLK_LEFT || event.key.key == SDLK_UP)
             {
-                if (u != 0) { p--; if (p <= -1) p = u - 1; }
+                if (u != 0)
+                {
+                    p--;
+                    if (p <= -1)
+                    {
+                        p = u - 1;
+                    }
+                }
             }
             if (event.key.key == SDLK_RIGHT || event.key.key == SDLK_DOWN)
             {
-                if (u != 0) { p++; if (p >= u) p = 0; }
+                if (u != 0)
+                {
+                    p++;
+                    if (p >= u)
+                    {
+                        p = 0;
+                    }
+                }
             }
             event.key.key = 0;
         }
-        if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_RIGHT) break;
+        if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_RIGHT)
+        {
+            break;
+        }
         if (event.type == SDL_EVENT_MOUSE_MOTION)
         {
             for (int i = 0; i < u; i++)
@@ -4254,7 +5649,10 @@ void ShowMap()
                 int tx = 313 + ((sceney[i] - scenex[i]) * 5) / 8;
                 int ty = 63 + ((sceney[i] + scenex[i]) * 5) / 16;
                 TransCoord(tx, ty);
-                if (MouseInRegion(tx, ty, 15, 15)) p = i;
+                if (MouseInRegion(tx, ty, 15, 15))
+                {
+                    p = i;
+                }
             }
         }
     }
@@ -4314,10 +5712,11 @@ int16_t EnterNumber(int MinValue, int MaxValue, int x, int y, int Default)
     TFreshScreenGuard freshScreen(x, y, 181, 181);
 
     int menu = -1;
-    int sure = 0; // 1-keyboard, 2-mouse
+    int sure = 0;    // 1-keyboard, 2-mouse
     int pvalue = INT_MIN;
     int pmenu = INT_MIN;
-    auto finishEnterNumber = [&]() -> int16_t {
+    auto finishEnterNumber = [&]() -> int16_t
+    {
         int16_t result = (int16_t)RegionParameter(Value, MinValue, MaxValue);
         if (result != Value)
         {
@@ -4339,19 +5738,33 @@ int16_t EnterNumber(int MinValue, int MaxValue, int x, int y, int Default)
         case SDL_EVENT_KEY_UP:
             menu = -1;
             if (event.key.key >= SDLK_0 && event.key.key <= SDLK_9)
+            {
                 menu = event.key.key - SDLK_0;
+            }
             else if (event.key.key >= SDLK_KP_1 && event.key.key <= SDLK_KP_9)
+            {
                 menu = event.key.key - SDLK_KP_1 + 1;
+            }
             else if (event.key.key == SDLK_KP_0)
+            {
                 menu = 0;
+            }
             else if (event.key.key == SDLK_MINUS || event.key.key == SDLK_KP_MINUS)
+            {
                 menu = 10;
+            }
             else if (event.key.key == SDLK_BACKSPACE)
+            {
                 menu = 11;
+            }
             else if (event.key.key == SDLK_DELETE)
+            {
                 menu = 12;
+            }
             else if (event.key.key == SDLK_RETURN || event.key.key == SDLK_SPACE || event.key.key == SDLK_KP_ENTER)
+            {
                 menu = highButton;
+            }
             sure = 1;
             break;
 
@@ -4380,7 +5793,9 @@ int16_t EnterNumber(int MinValue, int MaxValue, int x, int y, int Default)
                     }
                 }
                 if (menu >= 0 && menu <= highButton)
+                {
                     sure = 2;
+                }
             }
             break;
         }
@@ -4414,10 +5829,20 @@ int16_t EnterNumber(int MinValue, int MaxValue, int x, int y, int Default)
         {
             switch (menu)
             {
-            case 0: case 1: case 2: case 3: case 4:
-            case 5: case 6: case 7: case 8: case 9:
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
                 if (Value * 10 < 100000)
+                {
                     Value = 10 * Value + menu;
+                }
                 break;
             case 10:
                 Value = -Value;
@@ -4430,11 +5855,15 @@ int16_t EnterNumber(int MinValue, int MaxValue, int x, int y, int Default)
                 break;
             default:
                 if (menu == highButton)
+                {
                     return finishEnterNumber();
+                }
                 break;
             }
             if (sure == 1)
+            {
                 menu = -1;
+            }
         }
 
         sure = 0;
@@ -4445,9 +5874,9 @@ int16_t EnterNumber(int MinValue, int MaxValue, int x, int y, int Default)
 bool EnterString(std::string& str, int x, int y, int w, int h)
 {
     const int inputY = (CellPhone == 1) ? std::min(y, CENTER_Y - 180) : y;
-    SDL_Rect r = {x, inputY, w, h};
-    const SDL_Rect confirmButton = {x + 50, inputY + 30, 90, 23};
-    const SDL_Rect cancelButton = {x + 150, inputY + 30, 90, 23};
+    SDL_Rect r = { x, inputY, w, h };
+    const SDL_Rect confirmButton = { x + 50, inputY + 30, 90, 23 };
+    const SDL_Rect cancelButton = { x + 150, inputY + 30, 90, 23 };
     SDL_StartTextInput(window);
     SDL_SetTextInputArea(window, &r, 0);
     uint32_t tick = 0;
@@ -4455,9 +5884,15 @@ bool EnterString(std::string& str, int x, int y, int w, int h)
     {
         tick++;
         LoadFreshScreen();
-        std::string display = "請輸入主角之姓名：" + str; // 請輸入主角之姓名：
-        if (tick % 16 < 8) display += "_";
-        else display += " ";
+        std::string display = "請輸入主角之姓名：" + str;    // 請輸入主角之姓名：
+        if (tick % 16 < 8)
+        {
+            display += "_";
+        }
+        else
+        {
+            display += " ";
+        }
         bool confirmSelected = MouseInRegion(confirmButton.x, confirmButton.y, confirmButton.w, confirmButton.h);
         bool cancelSelected = MouseInRegion(cancelButton.x, cancelButton.y, cancelButton.w, cancelButton.h);
         DrawTextWithRect(display.c_str(), x, inputY, 280, 0, 0, 255, 0);
@@ -4476,15 +5911,27 @@ bool EnterString(std::string& str, int x, int y, int w, int h)
         }
         else if (event.type == SDL_EVENT_KEY_UP)
         {
-            if (event.key.key == SDLK_RETURN) { SDL_StopTextInput(window); return true; }
-            if (event.key.key == SDLK_ESCAPE) { SDL_StopTextInput(window); return false; }
+            if (event.key.key == SDLK_RETURN)
+            {
+                SDL_StopTextInput(window);
+                return true;
+            }
+            if (event.key.key == SDLK_ESCAPE)
+            {
+                SDL_StopTextInput(window);
+                return false;
+            }
             if (event.key.key == SDLK_BACKSPACE)
             {
                 int l = (int)str.size();
                 if (l >= 3 && (uint8_t)str[l - 1] >= 128)
+                {
                     str.resize(l - 3);
+                }
                 else if (l >= 1)
+                {
                     str.resize(l - 1);
+                }
             }
         }
         else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_LEFT)

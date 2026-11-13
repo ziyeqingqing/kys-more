@@ -3,10 +3,10 @@
 
 #include "kys_main.h"
 #include "kys_battle.h"
+#include "kys_cifa.h"
 #include "kys_draw.h"
 #include "kys_engine.h"
 #include "kys_event.h"
-#include "kys_cifa.h"
 
 #include <SDL3/SDL.h>
 #include <SDL3_mixer/SDL_mixer.h>
@@ -31,6 +31,8 @@
 void SetLaunchArgs(int argc, char* argv[])
 {
     gLaunchArgs.clear();
+    StdioInput = false;
+    Headless = false;
     if (argc <= 1 || argv == nullptr)
     {
         return;
@@ -38,7 +40,20 @@ void SetLaunchArgs(int argc, char* argv[])
     gLaunchArgs.reserve(argc - 1);
     for (int i = 1; i < argc; ++i)
     {
-        gLaunchArgs.emplace_back(argv[i] ? argv[i] : "");
+        std::string arg = argv[i] ? argv[i] : "";
+        if (arg == "--stdio")
+        {
+            StdioInput = true;
+        }
+        else if (arg == "--headless")
+        {
+            Headless = true;
+            StdioInput = true;
+        }
+        else
+        {
+            gLaunchArgs.emplace_back(std::move(arg));
+        }
     }
 }
 
@@ -99,8 +114,19 @@ void Run()
     ReadFiles();
     SetMODVersion();
 
-    // 初始化音频系统
-    SDL_Init(SDL_INIT_AUDIO);
+    if (Headless)
+    {
+        OPEN_MOVIE = 0;
+        OPEN_RECITATION = 0;
+        MMAPAMI = 0;
+        SCENEAMI = 0;
+        DISABLE_MENU_AMI = 1;
+    }
+
+    if (!Headless)
+    {
+        SDL_Init(SDL_INIT_AUDIO);
+    }
 
     // 初始化视频系统
     srand((unsigned)time(nullptr));
@@ -129,7 +155,7 @@ void Run()
         SMOOTH = 0;
     }
 
-    WindowFlag = SDL_WINDOW_RESIZABLE;
+    WindowFlag = Headless ? SDL_WINDOW_HIDDEN : SDL_WINDOW_RESIZABLE;
     if (CellPhone == 1)
     {
         KEEP_SCREEN_RATIO = 0;
@@ -172,8 +198,11 @@ void Run()
 
     kyslog("Initial script environment");
     InitialCifaScript();
-    kyslog("Initial music");
-    InitialMusic();
+    if (!Headless)
+    {
+        kyslog("Initial music");
+        InitialMusic();
+    }
 
     kyslog("Record the state of the direction keys");
     keystate = (const char*)SDL_GetKeyboardState(nullptr);
@@ -185,6 +214,12 @@ void Run()
     kyslog("Set event filter");
     SDL_SetEventFilter((SDL_EventFilter)EventFilter, nullptr);
     SDL_AddEventWatch((SDL_EventFilter)EventWatch, nullptr);
+
+    if (StdioInput)
+    {
+        StartStdioInput();
+        kyslog("stdio controls enabled");
+    }
 
     if (CellPhone == 1)
     {
@@ -971,9 +1006,9 @@ bool InitialRole()
                 Rrole[0].Aptitude = rand() % 100;
             }
             const int initialRoleX = CENTER_X - 320;
-            const SDL_Rect randomButton = {initialRoleX + 150, CENTER_Y + 171, 90, 23};
-            const SDL_Rect confirmButton = {initialRoleX + 250, CENTER_Y + 171, 90, 23};
-            const SDL_Rect cancelButton = {initialRoleX + 350, CENTER_Y + 171, 90, 23};
+            const SDL_Rect randomButton = { initialRoleX + 150, CENTER_Y + 171, 90, 23 };
+            const SDL_Rect confirmButton = { initialRoleX + 250, CENTER_Y + 171, 90, 23 };
+            const SDL_Rect cancelButton = { initialRoleX + 350, CENTER_Y + 171, 90, 23 };
             bool confirmed = false;
             bool cancelled = false;
             bool reroll = false;
@@ -1570,6 +1605,12 @@ int WaitAnyKey()
 {
     event.key.key = 0;
     event.button.button = 0;
+    if (Headless)
+    {
+        HeadlessPromptSequence.fetch_add(1);
+        std::printf("KYS_PROMPT {\"input\":\"any-key\"}\n");
+        std::fflush(stdout);
+    }
     while (true)
     {
         SDL_PollEvent(&event);
@@ -2149,7 +2190,8 @@ int WalkInScene(int Open)
     int x1, y1;
     int Sx1, Sy1;
     int PreScene;
-    auto stopWalkingIfPositionChanged = [&](int oldSx, int oldSy) -> bool {
+    auto stopWalkingIfPositionChanged = [&](int oldSx, int oldSy) -> bool
+    {
         if (Sx != oldSx || Sy != oldSy)
         {
             walking = 0;
@@ -3118,6 +3160,12 @@ int CommonMenu(int x, int y, int w, int max, int default_, const std::string men
 int CommonScrollMenu(int x, int y, int w, int max, int maxshow, const std::string menuString[], int count)
 {
     int menu = 0, menutop = 0;
+    if (Headless)
+    {
+        HeadlessMenuSequence.fetch_add(1);
+        std::printf("KYS_MENU {\"count\":%d,\"selected\":0}\n", std::min(max + 1, count));
+        std::fflush(stdout);
+    }
     if (maxshow > max + 1)
     {
         maxshow = max + 1;
@@ -3381,7 +3429,9 @@ int CommonMenu2(int x, int y, int w, const std::string menuString[], int max)
             {
                 menu--;
                 if (menu < 0)
+                {
                     menu = max;
+                }
                 ShowCommonMenu2();
                 UpdateAllScreen();
             }
@@ -3389,7 +3439,9 @@ int CommonMenu2(int x, int y, int w, const std::string menuString[], int max)
             {
                 menu++;
                 if (menu > max)
+                {
                     menu = 0;
+                }
                 ShowCommonMenu2();
                 UpdateAllScreen();
             }
@@ -3432,9 +3484,13 @@ int CommonMenu2(int x, int y, int w, const std::string menuString[], int max)
                 int menup = menu;
                 menu = (x1 - x - 2) / w;
                 if (menu > max)
+                {
                     menu = max;
+                }
                 if (menu < 0)
+                {
                     menu = 0;
+                }
                 if (menup != menu)
                 {
                     ShowCommonMenu2();
@@ -3617,7 +3673,8 @@ void MenuEsc()
     int j = 0;
     int menu = 0;
     int menup = -1;
-    auto closeMenuEsc = [&]() {
+    auto closeMenuEsc = [&]()
+    {
         CleanKeyValue();
         for (int i = 25; i >= DISABLE_MENU_AMI; i--)
         {
@@ -6720,7 +6777,7 @@ bool LoadForSecondRound(int num)
     int mode = 0;
     if (LoadR(num))
     {
-    int s = 0;
+        int s = 0;
         for (int i = 0; i <= 107; i++)
         {
             if (GetStarState(i) > 0)
@@ -7160,7 +7217,8 @@ void CallEvent(int num)
     }
     NeedRefreshScene = 0;
     SkipTalk = 0;
-    auto finishEvent = []() {
+    auto finishEvent = []()
+    {
         event.key.key = 0;
         event.button.button = 0;
         if (NeedRefreshScene == 1)

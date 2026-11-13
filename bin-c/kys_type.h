@@ -2,11 +2,12 @@
 // kys_type.h - 类型定义与全局变量声明
 // 对应 kys_type.pas
 
+#include "Cifa.h"
+#include "ZipFile2.h"
 #include <SDL3/SDL.h>
 #include <SDL3_mixer/SDL_mixer.h>
 #include <SDL3_ttf/SDL_ttf.h>
-#include "Cifa.h"
-#include "ZipFile2.h"
+#include <atomic>
 #include <cstdint>
 #include <format>
 #include <map>
@@ -446,6 +447,10 @@ inline TPosition TitlePosition = {};
 inline TPosition OpenPicPosition = {};
 inline int OpenPic = 0;
 inline std::vector<std::string> gLaunchArgs;
+inline bool StdioInput = false;
+inline bool Headless = false;
+inline std::atomic_uint HeadlessPromptSequence = 0;
+inline std::atomic_uint HeadlessMenuSequence = 0;
 
 // 运行时状态
 inline int MStep = 0, Still = 0;
@@ -530,7 +535,7 @@ inline std::string MovieName;
 
 inline int BasicOffset = 0, RoleOffset = 0, ItemOffset = 0, SceneOffset = 0, MagicOffset = 0, WeiShopOffset = 0, LenR = 0;
 
-inline std::string versionstr ;
+inline std::string versionstr;
 
 inline std::vector<std::string> BattleNames, loverstrs, statestrs;
 
@@ -592,7 +597,6 @@ struct TFreshScreen
 
 inline std::vector<TFreshScreen> FreshScreen;
 
-
 inline int SkipTalk = 0;
 
 // 手柄
@@ -650,7 +654,10 @@ inline uint32 MapRGBA(uint8_t r, uint8_t g, uint8_t b, uint8_t a = 255)
 
 inline void GetRGBA(uint32 color, uint8_t* r, uint8_t* g, uint8_t* b, uint8_t* a = nullptr)
 {
-    if (a) *a = (color >> 24) & 0xFF;
+    if (a)
+    {
+        *a = (color >> 24) & 0xFF;
+    }
     *r = (color >> 16) & 0xFF;
     *g = (color >> 8) & 0xFF;
     *b = color & 0xFF;
