@@ -32,6 +32,7 @@
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <memory>
 #include <sstream>
 #include <thread>
 
@@ -1286,6 +1287,54 @@ void QuitConfirm()
 
     AskingQuit = true;
     TFreshScreenGuard freshScreen;
+    int savedHaveText = HaveText;
+    std::unique_ptr<SDL_Texture, decltype(&SDL_DestroyTexture)> savedText(nullptr, SDL_DestroyTexture);
+    if (TEXT_LAYER == 1 && HaveText == 1)
+    {
+        savedText.reset(SDL_CreateTexture(render, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, RESOLUTIONX, RESOLUTIONY));
+        if (!savedText)
+        {
+            kyslog("Cannot save quit dialog text: {}", SDL_GetError());
+            AskingQuit = false;
+            return;
+        }
+        SDL_SetRenderTarget(render, savedText.get());
+        SDL_SetTextureBlendMode(TextScreenTex, SDL_BLENDMODE_NONE);
+        bool copied = SDL_RenderTexture(render, TextScreenTex, nullptr, nullptr);
+        SDL_SetTextureBlendMode(TextScreenTex, SDL_BLENDMODE_BLEND);
+        SDL_SetRenderTarget(render, screenTex);
+        if (!copied)
+        {
+            kyslog("Cannot copy quit dialog text: {}", SDL_GetError());
+            AskingQuit = false;
+            return;
+        }
+        // Flatten the old text below the modal, using the inverse output transform.
+        SDL_FRect destination = { 0, 0, (float)CENTER_X * 2, (float)CENTER_Y * 2 };
+        if (KEEP_SCREEN_RATIO == 1)
+        {
+            TStretchInfo stretch = KeepRatioScale(CENTER_X * 2, CENTER_Y * 2, RESOLUTIONX, RESOLUTIONY);
+            float inverseScale = (float)stretch.den / stretch.num;
+            destination = { -stretch.px * inverseScale, -stretch.py * inverseScale,
+                RESOLUTIONX * inverseScale, RESOLUTIONY * inverseScale };
+        }
+        SDL_SetTextureBlendMode(savedText.get(), SDL_BLENDMODE_BLEND);
+        if (!SDL_RenderTexture(render, savedText.get(), nullptr, &destination))
+        {
+            kyslog("Cannot compose quit dialog background: {}", SDL_GetError());
+            LoadFreshScreen();
+            SDL_SetRenderTarget(render, TextScreenTex);
+            SDL_SetTextureBlendMode(savedText.get(), SDL_BLENDMODE_NONE);
+            if (!SDL_RenderTexture(render, savedText.get(), nullptr, nullptr))
+            {
+                kyslog("Cannot restore quit dialog text: {}", SDL_GetError());
+            }
+            SDL_SetRenderTarget(render, screenTex);
+            HaveText = savedHaveText;
+            AskingQuit = false;
+            return;
+        }
+    }
     TransBlackScreen();
     UpdateAllScreen();
     std::string menuStr[] = { "取消", "確認" };
@@ -1294,6 +1343,17 @@ void QuitConfirm()
         Quit();
     }
     LoadFreshScreen();
+    if (savedText)
+    {
+        SDL_SetRenderTarget(render, TextScreenTex);
+        SDL_SetTextureBlendMode(savedText.get(), SDL_BLENDMODE_NONE);
+        if (!SDL_RenderTexture(render, savedText.get(), nullptr, nullptr))
+        {
+            kyslog("Cannot restore quit dialog text: {}", SDL_GetError());
+        }
+        SDL_SetRenderTarget(render, screenTex);
+    }
+    HaveText = savedHaveText;
     UpdateAllScreen();
     AskingQuit = false;
 }

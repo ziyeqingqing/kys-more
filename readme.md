@@ -48,7 +48,7 @@ Android版本需要先用CodeTyphon编译出so文件，再在SDL的java层调用
 
 ## 依赖库
 
-基本上都是SDL，SDL-ttf，SDL-mixer，FFmpeg，Lua。因为实际只使用了PNG格式，故不再需要SDL-image。原用于音频播放的Bass已经移除，所以BASS的商业限制也不再是问题了。
+基本上都是SDL，SDL-ttf，SDL-mixer，SDL-image，FFmpeg。因为实际只使用了PNG格式，故不再需要SDL-image。原用于音频播放的Bass已经移除，所以BASS的商业限制也不再是问题了。
 
 ## 其他
 
